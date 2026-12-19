@@ -12,9 +12,11 @@ import hashlib
 import hmac
 import json
 import os
+import platform
 import re
 import secrets
 import socket
+import struct
 import subprocess
 import threading
 import time
@@ -28,6 +30,7 @@ STATE_DIR = os.environ.get("SQUIDPI_STATE", "/var/lib/squidpi")
 
 tokens = {}            # token -> expiry time
 failures = []          # timestamps of wrong PINs
+browser_gpu = {}       # what Chromium last told us: renderer, last game's frame rate
 lock = threading.Lock()
 
 
@@ -102,6 +105,87 @@ def read_json(path):
         return {}
 
 
+def read_text(path):
+    try:
+        with open(path) as f:
+            return f.read().strip("\0\n ")
+    except OSError:
+        return ""
+
+
+def command(*cmd):
+    r = run(*cmd)
+    return r.stdout.strip() if r and r.returncode == 0 else ""
+
+
+def save_browser_gpu(body):
+    """Remember what the launcher reports. Games can reach this too, so trust nothing."""
+    if isinstance(body.get("renderer"), str):
+        browser_gpu["renderer"] = body["renderer"][:200]
+    fps, low = body.get("fps"), body.get("low")
+    if isinstance(fps, (int, float)) and isinstance(low, (int, float)):
+        browser_gpu.update(fps=fps, low=low, game=str(body.get("game", "?"))[:40])
+
+
+def gpu_report():
+    """Rows for the Graphics check page and `squidpi gpu`.
+    ok: True = good, False = a problem, None = just information."""
+    rows = []
+
+    def add(label, value, ok=None):
+        rows.append({"label": label, "value": value or "unknown", "ok": ok if value else None})
+
+    name = browser_gpu.get("renderer")
+    if name is None:
+        add("Games drawn by", "not reported yet (open the launcher first)")
+    elif not name:
+        add("Games drawn by", "nothing: 3D (WebGL) is not working", False)
+    elif re.search(r"swiftshader|llvmpipe|softpipe|software", name, re.I):
+        add("Games drawn by", "the CPU, which is slow: " + name, False)
+    else:
+        v3d = re.search(r"V3D [\d.]*\d", name)
+        add("Games drawn by", f"the Pi's GPU ({v3d.group(0)})" if v3d else name, True if v3d else None)
+
+    if "fps" in browser_gpu:
+        fps, low = round(browser_gpu["fps"]), round(browser_gpu["low"])
+        add("Last game", f"{browser_gpu['game']}: {fps} frames/s (slowest second {low})", fps >= 25)
+    else:
+        add("Last game", "play one for 15 seconds, then come back")
+
+    m = re.search(r'^PRETTY_NAME="?([^"\n]*)', read_text("/etc/os-release"), re.M)
+    bits = struct.calcsize("P") * 8
+    add("System", f"{m.group(1)}, {bits}-bit" if m else platform.system(), bits == 64 if m else None)
+    add("Mesa driver", command("dpkg-query", "-W", "-f=${Version}", "libgl1-mesa-dri").split("-")[0])
+
+    cpu = "/sys/devices/system/cpu/cpu0/cpufreq/"
+    now, top = read_text(cpu + "scaling_cur_freq"), read_text(cpu + "cpuinfo_max_freq")
+    if now.isdigit() and top.isdigit():
+        add("CPU speed", f"{int(now) // 1000} of {int(top) // 1000} MHz ({read_text(cpu + 'scaling_governor')})")
+    hz = command("vcgencmd", "measure_clock", "v3d").rpartition("=")[2]
+    if hz.isdigit():
+        add("GPU speed", f"{int(hz) // 1_000_000} MHz right now")
+
+    temp = read_text("/sys/class/thermal/thermal_zone0/temp")
+    if temp.isdigit():
+        c = int(temp) / 1000
+        add("Temperature", f"{c:.0f} °C", c < 80)
+
+    try:
+        bits = int(command("vcgencmd", "get_throttled").rpartition("=")[2], 16)
+    except ValueError:
+        pass
+    else:
+        # Bits 0-3 are happening now, bits 16-19 happened at some point since boot.
+        for label, mask in (("Power supply", 0x1), ("Heat", 0xC)):
+            if bits & mask:
+                add(label, "too weak right now" if mask == 1 else "too hot: slowed down right now", False)
+            elif bits & (mask << 16):
+                add(label, "was too weak since starting up" if mask == 1 else "got too hot since starting up", False)
+            else:
+                add(label, "fine", True)
+    return rows
+
+
 def check_pin(pin):
     """Returns (ok, locked). 5 wrong tries locks the pad for 5 minutes."""
     now = time.time()
@@ -174,6 +258,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "ip": ip_address(),
                 "last_update": state.get("last_check"),
             })
+        if path == "/api/gpu":
+            return self.send_json({"rows": gpu_report()})
         if path.startswith("/api/"):
             return self.send_error(404)
         return super().do_GET()
@@ -186,6 +272,10 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/brightness":
             set_brightness(body.get("value", 100))
+            return self.send_json({"ok": True})
+        if path == "/api/gpu":
+            if isinstance(body, dict):
+                save_browser_gpu(body)
             return self.send_json({"ok": True})
         if path == "/api/unlock":
             ok, locked = check_pin(str(body.get("pin", "")))

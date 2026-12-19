@@ -116,7 +116,7 @@ To update a game, just push to the game's own repo. The Pi checks each game's `r
 
 ### Grown-up stuff
 
-- **On the touchscreen:** tap ⚙️ for volume, brightness, switching player (⇄) and changing your player's look (🎨). **Grown-ups** asks for the PIN and has *Check for updates*, *Restart*, *Shut down* and *Remove a player* (this also deletes that player's saves in every game). Five wrong PINs lock it for 5 minutes.
+- **On the touchscreen:** tap ⚙️ for volume, brightness, switching player (⇄) and changing your player's look (🎨). **Grown-ups** asks for the PIN and has *Check for updates*, *Graphics check*, *Restart*, *Shut down* and *Remove a player* (this also deletes that player's saves in every game). Five wrong PINs lock it for 5 minutes.
 - **Skipping a rest:** tap the sleeping player on "Who's playing?", then **Grown-ups** and the PIN. They can then pick a new time straight away.
 - **From your laptop (the main way):** `ssh you@192.168.50.249`, then:
 
@@ -124,6 +124,7 @@ To update a game, just push to the game's own repo. The Pi checks each game's `r
 squidpi status    what version is running, when it last checked GitHub
 squidpi update    check GitHub right now
 squidpi logs      recent logs, if something looks wrong
+squidpi gpu       is the GPU being used? frame rate, speed, heat, power
 squidpi restart   restart the launcher on the touchscreen
 squidpi pin       change the grown-ups PIN
 squidpi backup    save a copy of the kids' game progress
@@ -145,6 +146,7 @@ To bring over a goblin or gnome they already have on github.io:
 
 - **The screen is upside down** (it depends on the case): add `video=DSI-1:800x480@60,rotate=180` to the start of the single line in `/boot/firmware/cmdline.txt`, then reboot.
 - **Black screen after boot:** SSH in and run `squidpi logs`. The kiosk section shows what Chromium/cage said.
+- **Games are slow:** play one for at least 15 seconds, go back home, then open ⚙️ → **Grown-ups** → **Graphics check** (or run `squidpi gpu` over SSH). "Games drawn by" should say the Pi's GPU (V3D). If it says the CPU, graphics acceleration isn't working. It also shows the last game's frame rate and warns about a weak power supply or overheating.
 - **A game can't reach its server:** add the server's hostname to the game's `allow` list.
 - **Testing the launcher on your laptop:** `SQUIDPI_DEV=1 SQUIDPI_ROOT=/tmp/sq SQUIDPI_STATE=/tmp/sq/state python3 bin/squidpi-update` (with this repo cloned to `/tmp/sq/repo`), then `SQUIDPI_WWW=/tmp/sq/www python3 server/squidpi_server.py` and open http://squidpi.localhost:8080 (not 127.0.0.1, so players work as they do on the Pi) in a window sized to 800×480.
 

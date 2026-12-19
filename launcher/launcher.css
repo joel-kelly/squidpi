@@ -336,6 +336,15 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px;
 .keys button:active { transform: translateY(3px); box-shadow: 0 1px 0 #e5bccb; }
 
 .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.admin-grid .wide { grid-column: 1 / -1; }
+#gpu-rows { margin: 0 0 14px; font-size: 15px; line-height: 1.3; }
+#gpu-rows div { display: flex; gap: 12px; padding: 4px 0; border-bottom: 1px solid #f0d2dd; }
+#gpu-rows dt { width: 118px; flex: none; color: #8a6177; }
+#gpu-rows dd { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+#gpu-rows .good dd::before { content: "✓ "; color: #2c8a4b; }
+#gpu-rows .bad dd { color: #c2416b; }
+#gpu-rows .bad dd::before { content: "⚠ "; }
+#gpu-back { margin: 0 auto; min-width: 150px; }
 #admin-players h3 { margin: 14px 0 8px; font-size: 16px; font-weight: 600; text-align: center; color: #8a6177; }
 #admin-players .row { display: flex; justify-content: center; gap: 14px; }
 .mini-card {

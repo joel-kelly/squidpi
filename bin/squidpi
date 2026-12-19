@@ -18,6 +18,14 @@ case "${1:-help}" in
     journalctl -u squidpi-update.service -u squidpi-server.service -n 50 --no-pager
     echo "--- kiosk ---"; sudo tail -n 30 "$(getent passwd "$KIDS_USER" | cut -d: -f6)/.squidpi-kiosk.log" 2>/dev/null || true
     ;;
+  gpu)
+    # The same rows as Settings > Grown-ups > Graphics check on the touchscreen.
+    curl -fsS http://127.0.0.1:8080/api/gpu | python3 -c '
+import json, sys
+for r in json.load(sys.stdin)["rows"]:
+    mark = {True: "ok", False: "!!"}.get(r["ok"], "")
+    print("%-3s%-16s%s" % (mark, r["label"], r["value"]))'
+    ;;
   restart)
     # Restarts Chromium on the touchscreen (kids lose whatever game is open).
     sudo pkill -u "$KIDS_USER" -x cage || true
@@ -45,6 +53,7 @@ squidpi grown-up commands:
   squidpi status    what version is running, when it last checked GitHub
   squidpi update    check GitHub right now (normally every 10 minutes)
   squidpi logs      recent logs, if something looks wrong
+  squidpi gpu       is the GPU being used? frame rate, speed, heat, power
   squidpi restart   restart the launcher on the touchscreen
   squidpi pin       change the grown-ups PIN
   squidpi backup    save a copy of the kids' game progress to this folder

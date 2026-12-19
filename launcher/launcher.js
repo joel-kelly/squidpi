@@ -349,6 +349,7 @@ async function launch(g, x, y) {
   frame.src = gameUrl(g);
   $('#home').dataset.pos = g.home || 'bottom-left';
   $('#player').hidden = false;
+  watchFrameRate(g.title);
   frame.addEventListener('load', () => { frame.focus(); try { frame.contentWindow.focus(); } catch {} }, { once: true });
   setTimeout(() => { inkAway(); busy = false; }, 120);
 }
@@ -618,7 +619,7 @@ function askPin(then) {
 }
 
 function showSection(id) {
-  for (const s of ['kid-settings', 'pin-pad', 'admin']) $('#' + s).hidden = s !== id;
+  for (const s of ['kid-settings', 'pin-pad', 'admin', 'gpu']) $('#' + s).hidden = s !== id;
 }
 
 async function openSettings() {
@@ -669,6 +670,59 @@ async function adminAction(what) {
   if ((what === 'reboot' || what === 'poweroff') && !confirm(what === 'reboot' ? 'Restart squidpi?' : 'Shut down squidpi?')) return;
   const r = await api('admin/' + what, { token });
   $('#admin-info').textContent = r && r.ok ? (r.message || 'OK') : 'That didn’t work (are you on the Pi?)';
+}
+
+/* ---------------- graphics check ---------------- */
+
+// Which graphics chip is Chromium really using? ('' = 3D doesn't work at all)
+function gpuName() {
+  const gl = document.createElement('canvas').getContext('webgl');
+  if (!gl) return '';
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return String(name);
+}
+
+// Counts frames while a game is open. The game and the launcher share one
+// page, so when the game is slow this is too. Stops when the game closes.
+function watchFrameRate(title) {
+  const WARMUP = 5000;       // skip loading
+  const perSecond = [];
+  const began = performance.now();
+  let from = 0, frames = 0;
+  requestAnimationFrame(function count(now) {
+    if ($('#player').hidden) {
+      if (perSecond.length < 5) return;
+      perSecond.sort((a, b) => a - b);
+      api('gpu', { game: title, fps: perSecond[perSecond.length >> 1], low: perSecond[0] });
+      return;
+    }
+    requestAnimationFrame(count);
+    if (now - began < WARMUP) return;
+    if (!from) { from = now; return; }
+    frames++;
+    if (now - from >= 1000) {
+      perSecond.push(frames * 1000 / (now - from));
+      from = now; frames = 0;
+    }
+  });
+}
+
+async function showGpu() {
+  const box = $('#gpu-rows');
+  box.textContent = 'Checking…';
+  showSection('gpu');
+  const r = await api('gpu');
+  box.textContent = r ? '' : 'That didn’t work (are you on the Pi?)';
+  for (const { label, value, ok } of r ? r.rows : []) {
+    const row = document.createElement('div');
+    row.className = ok === true ? 'good' : ok === false ? 'bad' : '';
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; dd.textContent = value;
+    row.append(dt, dd);
+    box.append(row);
+  }
 }
 
 // Grown-ups can remove a player. That also wipes the player's game saves.
@@ -744,6 +798,9 @@ function setupSettings() {
   });
   document.querySelectorAll('[data-admin]').forEach(b => b.addEventListener('click', () => adminAction(b.dataset.admin)));
 
+  $('#gpu-open').addEventListener('click', showGpu);
+  $('#gpu-back').addEventListener('click', () => showSection('admin'));
+
   $('#who [data-who-close]').addEventListener('click', () => { if (me) $('#who').hidden = true; });
   document.querySelectorAll('[data-pick-theme]').forEach(b => b.addEventListener('click', () => pickTheme(b.dataset.pickTheme)));
   $('#maker .ok').addEventListener('click', makerDone);
@@ -799,6 +856,7 @@ async function start() {
   setupSettings();
   if (!me) showWho();
   $('#home').addEventListener('click', goHome);
+  api('gpu', { renderer: gpuName() });
   checkVersion();
   setInterval(checkVersion, 60_000);
   tick();

@@ -155,11 +155,18 @@
         <div class="admin-grid">
           <button class="pill" data-admin="update">Check for updates</button>
           <button class="pill" data-admin="reload">Reload launcher</button>
+          <button class="pill wide" id="gpu-open">Graphics check</button>
           <button class="pill warn" data-admin="reboot">Restart</button>
           <button class="pill warn" data-admin="poweroff">Shut down</button>
         </div>
         <div id="admin-players"></div>
         <p id="admin-info"></p>
+      </section>
+
+      <section id="gpu" hidden>
+        <h2>Graphics check</h2>
+        <dl id="gpu-rows"></dl>
+        <button id="gpu-back" class="pill">Back</button>
       </section>
     </div>
   </div>
