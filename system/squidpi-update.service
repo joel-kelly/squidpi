@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull squidpi and its games from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/squidpi-update
+Nice=10
+TimeoutStartSec=15min

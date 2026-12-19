@@ -1,0 +1,13 @@
+[Unit]
+Description=squidpi launcher web server (localhost only)
+After=network.target
+
+[Service]
+User=@KIDS_USER@
+Environment=XDG_RUNTIME_DIR=/run/user/@KIDS_UID@
+ExecStart=/usr/bin/python3 /opt/squidpi/repo/server/squidpi_server.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+# Runs on GitHub (not on the Pi) every time you push. If you break games.json
+# or a script, you get a red ✗ on GitHub instead of a broken launcher at home.
+# The Pi still pulls whatever is on main, so glance at the ✓ before walking away.
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: games.json
+        run: python3 .github/check_games.py
+      - name: python scripts compile
+        run: python3 -m py_compile server/squidpi_server.py bin/squidpi-update
+      - name: shell scripts parse
+        run: for f in install.sh bin/squidpi bin/squidpi-kiosk; do bash -n "$f"; done
+      - name: shellcheck
+        run: shellcheck -S warning install.sh bin/squidpi bin/squidpi-kiosk

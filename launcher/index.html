@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>squidpi</title>
+  <link rel="icon" href="icons/squid.svg" />
+  <link rel="stylesheet" href="launcher.css" />
+</head>
+<body>
+  <!-- Reusable little squid (used by the home button and empty slots) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="mini-squid" viewBox="0 0 100 120">
+        <path d="M50 6 C66 18 74 38 74 62 L26 62 C26 38 34 18 50 6 Z" fill="var(--squid)" />
+        <path d="M30 30 L12 44 L28 46 Z M70 30 L88 44 L72 46 Z" fill="var(--squid-dark)" />
+        <ellipse cx="50" cy="66" rx="27" ry="15" fill="var(--squid)" />
+        <g fill="none" stroke="var(--squid)" stroke-width="7" stroke-linecap="round">
+          <path d="M30 74 C26 90 34 98 26 112" /><path d="M42 78 C40 94 46 102 42 114" />
+          <path d="M58 78 C60 94 54 102 58 114" /><path d="M70 74 C74 90 66 98 74 112" />
+        </g>
+        <circle cx="40" cy="62" r="8" fill="#fff" /><circle cx="60" cy="62" r="8" fill="#fff" />
+        <circle cx="41" cy="63" r="4" fill="#1c1030" /><circle cx="61" cy="63" r="4" fill="#1c1030" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="ocean" aria-hidden="true">
+    <div class="rays"></div>
+    <div id="bubbles"></div>
+    <svg class="tentacle left" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
+    <svg class="tentacle right" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
+  </div>
+
+  <header>
+    <button id="mascot" aria-label="Squibby the squid">
+      <svg viewBox="0 0 100 130">
+        <g class="body">
+          <path d="M30 32 L8 50 L28 52 Z M70 32 L92 50 L72 52 Z" fill="var(--squid-dark)" />
+          <path d="M50 4 C68 18 76 40 76 66 L24 66 C24 40 32 18 50 4 Z" fill="var(--squid)" />
+          <circle cx="44" cy="26" r="3" fill="var(--squid-dark)" opacity=".5" />
+          <circle cx="57" cy="38" r="4" fill="var(--squid-dark)" opacity=".5" />
+          <circle cx="47" cy="48" r="2.5" fill="var(--squid-dark)" opacity=".5" />
+          <g class="arms" fill="none" stroke="var(--squid)" stroke-width="7" stroke-linecap="round">
+            <path d="M30 78 C24 96 34 104 24 122" /><path d="M41 82 C38 100 46 108 40 124" />
+            <path d="M59 82 C62 100 54 108 60 124" /><path d="M70 78 C76 96 66 104 76 122" />
+          </g>
+          <ellipse cx="50" cy="70" rx="29" ry="17" fill="var(--squid)" />
+          <ellipse cx="32" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
+          <ellipse cx="68" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
+          <g class="eye"><circle cx="39" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="39" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="41" cy="66" r="1.6" fill="#fff" /></g>
+          <g class="eye"><circle cx="61" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="61" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="63" cy="66" r="1.6" fill="#fff" /></g>
+          <path class="mouth" d="M45 80 Q50 85 55 80" fill="none" stroke="#1c1030" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </button>
+    <h1>squid<span>pi</span></h1>
+    <button id="gear" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm7.4-2.5a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9c-.6.2-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.9c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6Z"/></svg>
+    </button>
+  </header>
+
+  <main id="grid"></main>
+
+  <div id="player" hidden>
+    <iframe id="frame" title="game" allow="autoplay; fullscreen"></iframe>
+    <button id="home" aria-label="Back to the squid">
+      <svg viewBox="0 0 100 120"><use href="#mini-squid" /></svg>
+    </button>
+  </div>
+
+  <svg id="ink" viewBox="-100 -100 200 200" aria-hidden="true">
+    <path d="M0-62C22-64 30-40 48-44 70-48 66-20 60-4 54 12 76 26 62 44 48 62 28 50 12 62-4 74-24 64-36 50-50 34-72 36-66 12-60-8-78-22-62-38-46-54-22-60 0-62Z" />
+  </svg>
+
+  <div id="settings" hidden>
+    <div class="sheet">
+      <button class="close" data-close aria-label="Close">✕</button>
+
+      <section id="kid-settings">
+        <h2>Settings</h2>
+        <label class="slider-row">
+          <span class="ico">🔈</span>
+          <input type="range" id="volume" min="0" max="100" step="5" />
+          <span class="ico">🔊</span>
+        </label>
+        <label class="slider-row" id="brightness-row">
+          <span class="ico">🌑</span>
+          <input type="range" id="brightness" min="10" max="100" step="5" />
+          <span class="ico">☀️</span>
+        </label>
+        <button id="grownups" class="pill subtle">Grown-ups</button>
+      </section>
+
+      <section id="pin-pad" hidden>
+        <h2>Grown-ups only</h2>
+        <div id="pin-dots"><i></i><i></i><i></i><i></i></div>
+        <div class="keys">
+          <button>1</button><button>2</button><button>3</button>
+          <button>4</button><button>5</button><button>6</button>
+          <button>7</button><button>8</button><button>9</button>
+          <button data-back>⌫</button><button>0</button><button data-close>✕</button>
+        </div>
+      </section>
+
+      <section id="admin" hidden>
+        <h2>Grown-ups</h2>
+        <div class="admin-grid">
+          <button class="pill" data-admin="update">Check for updates</button>
+          <button class="pill" data-admin="reload">Reload launcher</button>
+          <button class="pill warn" data-admin="reboot">Restart</button>
+          <button class="pill warn" data-admin="poweroff">Shut down</button>
+        </div>
+        <p id="admin-info"></p>
+      </section>
+    </div>
+  </div>
+
+  <script src="launcher.js"></script>
+</body>
+</html>

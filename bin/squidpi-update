@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Pull the latest squidpi from GitHub and rebuild what the launcher serves.
+
+Runs as root every ~10 minutes from squidpi-update.timer (and from the
+grown-ups menu). Safe to run by hand any time:  sudo squidpi-update
+
+  1. git pull the squidpi repo itself
+  2. if system files changed, re-run install.sh to apply them
+  3. download / update each game listed in games.json
+  4. copy the launcher into /opt/squidpi/www
+  5. write the Chromium allowlist so only these games can load
+  6. bump version.json, which makes the launcher reload itself (when idle)
+
+If GitHub can't be reached, whatever is already on the Pi keeps working.
+"""
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from urllib.parse import urlparse
+
+ROOT = os.environ.get("SQUIDPI_ROOT", "/opt/squidpi")
+REPO = os.path.join(ROOT, "repo")
+WWW = os.path.join(ROOT, "www")
+STATE = os.environ.get("SQUIDPI_STATE", "/var/lib/squidpi")
+POLICY_DIRS = ["/etc/chromium/policies/managed", "/etc/chromium-browser/policies/managed"]
+SYSTEM_PATHS = ("install.sh", "system/", "server/", "bin/")
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
+
+
+def log(*a):
+    print("squidpi-update:", *a, flush=True)
+
+
+def git(*args, cwd=None, check=True):
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=300)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def update_self():
+    """Returns (changed, system_changed)."""
+    if os.environ.get("SQUIDPI_NO_SELF_UPDATE"):
+        return False, False
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", cwd=REPO)
+    before = git("rev-parse", "HEAD", cwd=REPO)
+    try:
+        git("fetch", "--quiet", "origin", branch, cwd=REPO)
+    except RuntimeError as e:
+        log("couldn't reach GitHub, keeping what we have:", e)
+        return False, False
+    after = git("rev-parse", f"origin/{branch}", cwd=REPO)
+    if before == after:
+        return False, False
+    changed_files = git("diff", "--name-only", before, after, cwd=REPO).splitlines()
+    git("reset", "--quiet", "--hard", after, cwd=REPO)
+    log(f"squidpi updated {before[:7]} -> {after[:7]}")
+    return True, any(f.startswith(SYSTEM_PATHS) for f in changed_files)
+
+
+def load_games():
+    with open(os.path.join(REPO, "games.json")) as f:
+        games = json.load(f).get("games", [])
+    ok = []
+    for g in games:
+        gid = g.get("id", "")
+        if not ID_RE.match(gid):
+            log(f"skipping game with bad id {gid!r} (use lowercase letters, digits, - and _)")
+            continue
+        if not (g.get("repo") or g.get("url")):
+            log(f"skipping {gid}: needs either 'repo' or 'url'")
+            continue
+        ok.append(g)
+    return ok
+
+
+def sync_game(g, games_dir):
+    """Clone or update one game. Returns its commit, or None for url-only games."""
+    if not g.get("repo"):
+        return None
+    dest = os.path.join(games_dir, g["id"])
+    ref = g.get("ref", "main")
+    try:
+        if not os.path.isdir(os.path.join(dest, ".git")):
+            shutil.rmtree(dest, ignore_errors=True)
+            git("clone", "--quiet", "--depth", "1", "--branch", ref, g["repo"], dest)
+        else:
+            git("remote", "set-url", "origin", g["repo"], cwd=dest)
+            git("fetch", "--quiet", "--depth", "1", "origin", ref, cwd=dest)
+            git("reset", "--quiet", "--hard", "FETCH_HEAD", cwd=dest)
+            git("clean", "-qfdx", cwd=dest)
+    except RuntimeError as e:
+        log(f"{g['id']}: couldn't update, keeping the old copy:", e)
+    if os.path.isdir(os.path.join(dest, ".git")):
+        return git("rev-parse", "HEAD", cwd=dest, check=False)
+    return None
+
+
+def copy_launcher():
+    src = os.path.join(REPO, "launcher")
+    for name in os.listdir(src):
+        s, d = os.path.join(src, name), os.path.join(WWW, name)
+        if os.path.isdir(s):
+            shutil.rmtree(d, ignore_errors=True)
+            shutil.copytree(s, d)
+        else:
+            shutil.copy2(s, d)
+
+
+def write_policy(games):
+    """Chromium may only open the launcher, the games, and hosts the games need."""
+    allow = {"localhost", "127.0.0.1"}
+    for g in games:
+        if g.get("url"):
+            allow.add(urlparse(g["url"]).hostname)
+        allow.update(g.get("allow", []))
+    policy = {
+        "URLBlocklist": ["*", "chrome://*", "file://*", "view-source:*", "javascript://*"],
+        "URLAllowlist": sorted(h for h in allow if h),
+        "DeveloperToolsAvailability": 2,
+        "IncognitoModeAvailability": 1,
+        "BrowserGuestModeEnabled": False,
+        "BrowserAddPersonEnabled": False,
+        "PasswordManagerEnabled": False,
+        "AutofillAddressEnabled": False,
+        "AutofillCreditCardEnabled": False,
+        "TranslateEnabled": False,
+        "SpellcheckEnabled": False,
+        "PrintingEnabled": False,
+        "DefaultBrowserSettingEnabled": False,
+        "BookmarkBarEnabled": False,
+        "EditBookmarksEnabled": False,
+        "HardwareAccelerationModeEnabled": True,
+        "AutoplayAllowed": True,
+        "MetricsReportingEnabled": False,
+        "PromotionalTabsEnabled": False,
+        "BackgroundModeEnabled": False,
+    }
+    text = json.dumps(policy, indent=2) + "\n"
+    for d in POLICY_DIRS:
+        path = os.path.join(d, "squidpi.json")
+        try:
+            os.makedirs(d, exist_ok=True)
+        except PermissionError:
+            log("not root, so skipping the Chromium allowlist (fine when testing on a laptop)")
+            return
+        try:
+            if open(path).read() == text:
+                continue
+        except OSError:
+            pass
+        with open(path, "w") as f:
+            f.write(text)
+        log("wrote", path)
+
+
+def write_json_atomic(path, obj):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=2)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def main():
+    if os.geteuid() != 0 and not os.environ.get("SQUIDPI_DEV"):
+        sys.exit("run me with sudo")
+    os.makedirs(WWW, exist_ok=True)
+    os.makedirs(STATE, exist_ok=True)
+
+    changed, system_changed = update_self()
+    if system_changed:
+        log("system files changed: re-running install.sh")
+        # install.sh calls this script again (with SQUIDPI_NO_SELF_UPDATE set) when done.
+        os.execv("/bin/bash", ["/bin/bash", os.path.join(REPO, "install.sh"), "--from-update"])
+
+    games = load_games()
+    games_dir = os.path.join(WWW, "games")
+    os.makedirs(games_dir, exist_ok=True)
+    commits = {g["id"]: sync_game(g, games_dir) for g in games}
+
+    # remove games that were taken out of games.json
+    for name in os.listdir(games_dir):
+        if name not in commits:
+            shutil.rmtree(os.path.join(games_dir, name), ignore_errors=True)
+            log("removed", name)
+
+    copy_launcher()
+    shutil.copy2(os.path.join(REPO, "games.json"), os.path.join(WWW, "games.json"))
+    write_policy(games)
+
+    me = git("rev-parse", "HEAD", cwd=REPO, check=False)
+    fingerprint = json.dumps([me, sorted(commits.items(), key=lambda kv: kv[0])], default=str)
+    version = hashlib.sha1(fingerprint.encode()).hexdigest()[:12]
+    vfile = os.path.join(WWW, "version.json")
+    old = {}
+    try:
+        old = json.load(open(vfile))
+    except (OSError, ValueError):
+        pass
+    if old.get("version") != version:
+        write_json_atomic(vfile, {"version": version, "short": me[:7], "games": commits,
+                                  "built": datetime.datetime.now().isoformat(timespec="seconds")})
+        log("new version", version)
+
+    write_json_atomic(os.path.join(STATE, "status.json"),
+                      {"last_check": datetime.datetime.now().strftime("%b %d, %H:%M")})
+
+
+if __name__ == "__main__":
+    main()

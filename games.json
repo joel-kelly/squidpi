@@ -1,0 +1,25 @@
+{
+  "_help": "Each game is one tile on the launcher (8 fit on screen). Push a change here and the Pi picks it up within ~10 minutes. See README.md, section 'Adding a game'.",
+  "games": [
+    {
+      "id": "pocket_goblin",
+      "title": "Pocket Goblin",
+      "repo": "https://github.com/joel-kelly/pocket_goblin.git",
+      "ref": "main",
+      "icon": "icons/pocket_goblin.svg",
+      "color": "#6cbf3c",
+      "home": "bottom-left",
+      "allow": ["pocket-goblin-sync.joel-alexander-kelly.workers.dev"]
+    },
+    {
+      "id": "pocket_gnome",
+      "title": "Pocket Gnome",
+      "repo": "https://github.com/joel-kelly/pocket_gnome.git",
+      "ref": "main",
+      "icon": "icons/pocket_gnome.svg",
+      "color": "#e0525a",
+      "home": "bottom-left",
+      "allow": ["gnomageddon-leaderboard.joel-alexander-kelly.workers.dev"]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+#!/bin/bash
+# squidpi grown-up helper. Run "squidpi help" over SSH.
+set -euo pipefail
+KIDS_USER="${SQUIDPI_KIDS_USER:-kids}"
+
+case "${1:-help}" in
+  status)
+    echo "squidpi version: $(git -C /opt/squidpi/repo log -1 --format='%h %s (%cr)')"
+    systemctl --no-pager --lines=0 status squidpi-server.service | head -3 | tail -2
+    systemctl --no-pager list-timers squidpi-update.timer | head -2
+    echo; echo "Last update run:"; journalctl -u squidpi-update.service -n 8 --no-pager -o cat
+    ;;
+  update)
+    sudo systemctl start squidpi-update.service
+    journalctl -u squidpi-update.service -n 15 --no-pager -o cat
+    ;;
+  logs)
+    journalctl -u squidpi-update.service -u squidpi-server.service -n 50 --no-pager
+    echo "--- kiosk ---"; sudo tail -n 30 "$(getent passwd "$KIDS_USER" | cut -d: -f6)/.squidpi-kiosk.log" 2>/dev/null || true
+    ;;
+  restart)
+    # Restarts Chromium on the touchscreen (kids lose whatever game is open).
+    sudo pkill -u "$KIDS_USER" -x cage || true
+    echo "Launcher restarting…"
+    ;;
+  pin)
+    while true; do
+      read -r -s -p "New 4-digit PIN: " PIN; echo
+      [[ "$PIN" =~ ^[0-9]{4}$ ]] && break
+      echo "Needs to be exactly 4 digits."
+    done
+    printf 'sha256:%s\n' "$(printf '%s' "$PIN" | sha256sum | cut -d' ' -f1)" | sudo tee /etc/squidpi/pin >/dev/null
+    echo "PIN changed."
+    ;;
+  backup)
+    # The games keep their saves inside Chromium's profile.
+    out="squidpi-saves-$(date +%F).tar.gz"
+    sudo tar -czf "$out" -C "$(getent passwd "$KIDS_USER" | cut -d: -f6)/.config/chromium/Default" "Local Storage" "IndexedDB" 2>/dev/null || true
+    sudo chown "$(id -u):$(id -g)" "$out"
+    echo "Saved $out"
+    ;;
+  *)
+    cat <<EOF
+squidpi grown-up commands:
+  squidpi status    what version is running, when it last checked GitHub
+  squidpi update    check GitHub right now (normally every 10 minutes)
+  squidpi logs      recent logs, if something looks wrong
+  squidpi restart   restart the launcher on the touchscreen
+  squidpi pin       change the grown-ups PIN
+  squidpi backup    save a copy of the kids' game progress to this folder
+EOF
+    ;;
+esac

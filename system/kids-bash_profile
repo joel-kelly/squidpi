@@ -1,0 +1,7 @@
+# squidpi: on the touchscreen console, go straight to the launcher.
+# When it closes, log out; the console logs back in and starts it again.
+if [ "$(tty)" = "/dev/tty1" ]; then
+  /usr/local/bin/squidpi-kiosk > "$HOME/.squidpi-kiosk.log" 2>&1
+  sleep 3
+  logout
+fi
