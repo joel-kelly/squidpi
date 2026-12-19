@@ -279,7 +279,7 @@ async function api(path, body) {
   } catch { return null; }
 }
 
-const overlayOpen = () => ['#player', '#settings', '#who', '#maker', '#howlong', '#nap'].some(s => !$(s).hidden);
+const overlayOpen = () => ['#player', '#settings', '#who', '#maker', '#howlong', '#nap', '#off'].some(s => !$(s).hidden);
 
 function inkAt(x, y, theme = document.body.dataset.theme) {
   const ink = $('#ink');
@@ -776,6 +776,40 @@ function clearSaves(slot) {
   });
 }
 
+/* ---------------- turn off ---------------- */
+// Kids turn the Pi off by pressing and holding the moon button in settings
+// (no PIN: a safe shutdown beats pulling the plug). Holding, not tapping, so
+// a stray tap doesn't switch it off.
+
+const HOLD_MS = 2000;
+function setupPowerButton() {
+  const b = $('#power-off');
+  let start = 0, raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); start = 0; b.style.setProperty('--hold', 0); };
+  const step = () => {
+    if (!start) return;
+    const f = (performance.now() - start) / HOLD_MS;
+    b.style.setProperty('--hold', Math.min(1, f).toFixed(3));
+    if (f >= 1) { stop(); turnOff(); } else raf = requestAnimationFrame(step);
+  };
+  b.addEventListener('pointerdown', e => {
+    start = performance.now();
+    try { b.setPointerCapture(e.pointerId); } catch {}
+    raf = requestAnimationFrame(step);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, stop);
+}
+
+async function turnOff() {
+  closeSettings(false);
+  $('#off').hidden = false;
+  let r = null;
+  try {
+    r = await (await fetch('/api/poweroff', { method: 'POST', headers: { 'X-Squidpi': '1' } })).json();
+  } catch {}
+  if (!(r && r.ok)) setTimeout(() => { $('#off').hidden = true; }, 3000);   // not on the Pi, or it failed
+}
+
 function setupSettings() {
   $('#gear').addEventListener('click', openSettings);
   $('#settings').addEventListener('click', e => {
@@ -854,6 +888,7 @@ async function start() {
   setupMascot();
   setupScene();
   setupSettings();
+  setupPowerButton();
   if (!me) showWho();
   $('#home').addEventListener('click', goHome);
   api('gpu', { renderer: gpuName() });

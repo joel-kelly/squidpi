@@ -116,7 +116,7 @@ To update a game, just push to the game's own repo. The Pi checks each game's `r
 
 ### Grown-up stuff
 
-- **On the touchscreen:** tap ⚙️ for volume, brightness, switching player (⇄) and changing your player's look (🎨). **Grown-ups** asks for the PIN and has *Check for updates*, *Graphics check*, *Restart*, *Shut down* and *Remove a player* (this also deletes that player's saves in every game). Five wrong PINs lock it for 5 minutes.
+- **On the touchscreen:** tap ⚙️ for volume, brightness, switching player (⇄), changing your player's look (🎨) and turning off (🌙: press and hold until the ring fills, about 2 seconds; the screen goes black while the Pi shuts down safely). **Grown-ups** asks for the PIN and has *Check for updates*, *Graphics check*, *Restart*, *Shut down* and *Remove a player* (this also deletes that player's saves in every game). Five wrong PINs lock it for 5 minutes.
 - **Skipping a rest:** tap the sleeping player on "Who's playing?", then **Grown-ups** and the PIN. They can then pick a new time straight away.
 - **From your laptop (the main way):** `ssh you@192.168.50.249`, then:
 

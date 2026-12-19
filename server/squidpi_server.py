@@ -285,6 +285,15 @@ class Handler(SimpleHTTPRequestHandler):
             with lock:
                 tokens[tok] = time.time() + 600
             return self.send_json({"ok": True, "token": tok})
+        if path == "/api/poweroff":
+            # The kids' "turn off" button (press and hold in settings). No PIN:
+            # shutting down safely is always better than pulling the plug.
+            # The custom header means only the launcher's own page can send
+            # this; a cross-site page would need a preflight we never answer.
+            if self.headers.get("X-Squidpi") != "1":
+                return self.send_json({"ok": False}, 403)
+            r = run("systemctl", "poweroff")
+            return self.send_json({"ok": bool(r and r.returncode == 0)})
         if path.startswith("/api/admin/"):
             if not valid_token(body.get("token")):
                 return self.send_json({"ok": False}, 403)

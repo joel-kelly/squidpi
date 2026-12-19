@@ -316,6 +316,17 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px;
 }
 .big-round:active { transform: translateY(3px); box-shadow: 0 2px 0 #e5bccb; }
 .big-round .avatar svg { width: 50px; height: 64px; display: block; }
+/* turn off: press and hold; the ring fills over 2 s (--hold, set by launcher.js) */
+.big-round.off { margin-left: 22px; background: radial-gradient(circle at 35% 30%, #3d4378, #1b1e3d); touch-action: none; }
+.big-round.off .moon { font-size: 40px; line-height: 1; }
+.big-round.off .ring {
+  position: absolute; inset: -7px; border-radius: 50%;
+  background: conic-gradient(#ffd166 calc(var(--hold, 0) * 1turn), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 42px, #000 43px); mask: radial-gradient(circle, transparent 42px, #000 43px);
+}
+#off { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; font-size: 72px; }
+#off[hidden] { display: none; }
+#off span { opacity: .35; }
 .badge {
   position: absolute; right: -6px; bottom: -4px; width: 36px; height: 36px; border-radius: 50%;
   background: #fff; box-shadow: 0 2px 0 #e5bccb, inset 0 0 0 2px #f0d2dd;

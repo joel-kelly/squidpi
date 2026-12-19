@@ -116,6 +116,9 @@
   <!-- Friendly "almost time" nudge over the game at 5 and 1 minutes left. -->
   <div id="nudge" hidden><span class="avatar"></span><span class="pie"></span><b></b></div>
 
+  <!-- Shown while the Pi shuts down, so it's clear the button worked. -->
+  <div id="off" hidden><span>🌙</span></div>
+
   <div id="settings" hidden>
     <div class="sheet">
       <button class="close" data-close aria-label="Close">✕</button>
@@ -135,6 +138,7 @@
         <div class="me-row">
           <button id="switch-player" class="big-round" aria-label="Switch player"><span class="avatar"></span><span class="badge">⇄</span></button>
           <button id="edit-me" class="big-round" aria-label="Change my look"><span class="avatar"></span><span class="badge">🎨</span></button>
+          <button id="power-off" class="big-round off" aria-label="Turn off (press and hold)"><span class="ring"></span><span class="moon">🌙</span></button>
         </div>
         <button id="grownups" class="pill subtle">Grown-ups</button>
       </section>
