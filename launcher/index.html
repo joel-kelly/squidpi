@@ -7,54 +7,42 @@
   <link rel="icon" href="icons/squid.svg" />
   <link rel="stylesheet" href="launcher.css" />
 </head>
-<body>
-  <!-- Reusable little squid (used by the home button and empty slots) -->
+<body data-theme="squid">
+  <!-- Backdrop. Squid theme: ocean, bubbles, tentacles. Unicorn theme: sky, sparkles, clouds, rainbows. -->
+  <div id="scene" aria-hidden="true">
+    <div class="rays only-squid"></div>
+    <div class="cloud only-unicorn" style="--top: 70px;  --s: 1;   --dur: 70s; --delay: -10s"></div>
+    <div class="cloud only-unicorn" style="--top: 210px; --s: .7;  --dur: 95s; --delay: -60s"></div>
+    <div class="cloud only-unicorn" style="--top: 330px; --s: 1.2; --dur: 120s; --delay: -35s"></div>
+    <div id="particles"></div>
+    <svg class="tentacle left only-squid" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
+    <svg class="tentacle right only-squid" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
+    <svg class="rainbow left only-unicorn" viewBox="0 0 200 110"><use href="#rainbow-arcs" /></svg>
+    <svg class="rainbow right only-unicorn" viewBox="0 0 200 110"><use href="#rainbow-arcs" /></svg>
+  </div>
+
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="mini-squid" viewBox="0 0 100 120">
-        <path d="M50 6 C66 18 74 38 74 62 L26 62 C26 38 34 18 50 6 Z" fill="var(--squid)" />
-        <path d="M30 30 L12 44 L28 46 Z M70 30 L88 44 L72 46 Z" fill="var(--squid-dark)" />
-        <ellipse cx="50" cy="66" rx="27" ry="15" fill="var(--squid)" />
-        <g fill="none" stroke="var(--squid)" stroke-width="7" stroke-linecap="round">
-          <path d="M30 74 C26 90 34 98 26 112" /><path d="M42 78 C40 94 46 102 42 114" />
-          <path d="M58 78 C60 94 54 102 58 114" /><path d="M70 74 C74 90 66 98 74 112" />
-        </g>
-        <circle cx="40" cy="62" r="8" fill="#fff" /><circle cx="60" cy="62" r="8" fill="#fff" />
-        <circle cx="41" cy="63" r="4" fill="#1c1030" /><circle cx="61" cy="63" r="4" fill="#1c1030" />
-      </symbol>
+      <g id="rainbow-arcs" fill="none" stroke-width="12">
+        <path stroke="#ff8fa3" d="M10 110 A90 90 0 0 1 190 110" />
+        <path stroke="#ffc46b" d="M22 110 A78 78 0 0 1 178 110" />
+        <path stroke="#fff07a" d="M34 110 A66 66 0 0 1 166 110" />
+        <path stroke="#8fe3a8" d="M46 110 A54 54 0 0 1 154 110" />
+        <path stroke="#8cc8ff" d="M58 110 A42 42 0 0 1 142 110" />
+        <path stroke="#c3a4ff" d="M70 110 A30 30 0 0 1 130 110" />
+      </g>
+      <linearGradient id="rainbow-fill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff8fc8" /><stop offset=".25" stop-color="#ffd36e" />
+        <stop offset=".5" stop-color="#8fe0b0" /><stop offset=".75" stop-color="#8cc8ff" />
+        <stop offset="1" stop-color="#c3a4ff" />
+      </linearGradient>
     </defs>
   </svg>
 
-  <div id="ocean" aria-hidden="true">
-    <div class="rays"></div>
-    <div id="bubbles"></div>
-    <svg class="tentacle left" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
-    <svg class="tentacle right" viewBox="0 0 220 300"><path class="arm" d="M30 330 C40 250 10 200 50 150 C90 100 170 110 170 170 C170 215 120 225 105 195 C95 172 120 160 130 175" /><g class="suckers"></g></svg>
-  </div>
-
   <header>
-    <button id="mascot" aria-label="Squibby the squid">
-      <svg viewBox="0 0 100 130">
-        <g class="body">
-          <path d="M30 32 L8 50 L28 52 Z M70 32 L92 50 L72 52 Z" fill="var(--squid-dark)" />
-          <path d="M50 4 C68 18 76 40 76 66 L24 66 C24 40 32 18 50 4 Z" fill="var(--squid)" />
-          <circle cx="44" cy="26" r="3" fill="var(--squid-dark)" opacity=".5" />
-          <circle cx="57" cy="38" r="4" fill="var(--squid-dark)" opacity=".5" />
-          <circle cx="47" cy="48" r="2.5" fill="var(--squid-dark)" opacity=".5" />
-          <g class="arms" fill="none" stroke="var(--squid)" stroke-width="7" stroke-linecap="round">
-            <path d="M30 78 C24 96 34 104 24 122" /><path d="M41 82 C38 100 46 108 40 124" />
-            <path d="M59 82 C62 100 54 108 60 124" /><path d="M70 78 C76 96 66 104 76 122" />
-          </g>
-          <ellipse cx="50" cy="70" rx="29" ry="17" fill="var(--squid)" />
-          <ellipse cx="32" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
-          <ellipse cx="68" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
-          <g class="eye"><circle cx="39" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="39" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="41" cy="66" r="1.6" fill="#fff" /></g>
-          <g class="eye"><circle cx="61" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="61" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="63" cy="66" r="1.6" fill="#fff" /></g>
-          <path class="mouth" d="M45 80 Q50 85 55 80" fill="none" stroke="#1c1030" stroke-width="2.5" stroke-linecap="round" />
-        </g>
-      </svg>
-    </button>
+    <button id="mascot" aria-label="My buddy"></button>
     <h1>squid<span>pi</span></h1>
+    <div id="clock" hidden aria-label="Time left"><span class="pie"></span><b></b></div>
     <button id="gear" aria-label="Settings">
       <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm7.4-2.5a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9c-.6.2-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.9c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6Z"/></svg>
     </button>
@@ -64,14 +52,69 @@
 
   <div id="player" hidden>
     <iframe id="frame" title="game" allow="autoplay; fullscreen"></iframe>
-    <button id="home" aria-label="Back to the squid">
-      <svg viewBox="0 0 100 120"><use href="#mini-squid" /></svg>
-    </button>
+    <button id="home" aria-label="Back home"></button>
   </div>
 
+  <!-- Transition between home and a game: an ink splat (squid) or a rainbow star (unicorn). -->
   <svg id="ink" viewBox="-100 -100 200 200" aria-hidden="true">
-    <path d="M0-62C22-64 30-40 48-44 70-48 66-20 60-4 54 12 76 26 62 44 48 62 28 50 12 62-4 74-24 64-36 50-50 34-72 36-66 12-60-8-78-22-62-38-46-54-22-60 0-62Z" />
+    <path class="splat" d="M0-62C22-64 30-40 48-44 70-48 66-20 60-4 54 12 76 26 62 44 48 62 28 50 12 62-4 74-24 64-36 50-50 34-72 36-66 12-60-8-78-22-62-38-46-54-22-60 0-62Z" />
+    <path class="burst" d="M0-66 17.6-24.3 62.8-20.4 28.5 9.3 38.8 53.4 0 30-38.8 53.4-28.5 9.3-62.8-20.4-17.6-24.3Z" />
   </svg>
+
+  <!-- "Who's playing?": shown when the launcher starts, and from settings. -->
+  <div id="who" hidden>
+    <h2>Who's playing?</h2>
+    <div class="cards"></div>
+    <button class="close" data-who-close aria-label="Close">✕</button>
+  </div>
+
+  <!-- Make (or change) a player: squid or unicorn, body colour, background. -->
+  <div id="maker" hidden>
+    <div class="preview card"></div>
+    <div class="controls">
+      <div class="themes">
+        <button data-pick-theme="squid" aria-label="Squid"></button>
+        <button data-pick-theme="unicorn" aria-label="Unicorn"></button>
+      </div>
+      <div class="swatches colors"></div>
+      <div class="swatches bgs"></div>
+      <div class="actions">
+        <button class="cancel" aria-label="Cancel">✕</button>
+        <button class="ok" aria-label="Done">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- "How long?": after picking a player who isn't already playing. -->
+  <div id="howlong" class="screen" hidden>
+    <div class="card buddy-card"></div>
+    <div class="right">
+      <h2>How long?</h2>
+      <div class="times">
+        <button data-mins="15"><span class="pie" style="--p:.25"></span><b>15</b></button>
+        <button data-mins="30" class="usual"><span class="pie" style="--p:.5"></span><b>30</b></button>
+        <button data-mins="45"><span class="pie" style="--p:.75"></span><b>45</b></button>
+        <button data-mins="60"><span class="pie" style="--p:1"></span><b>60</b></button>
+      </div>
+    </div>
+    <button class="close" data-howlong-close aria-label="Back">✕</button>
+  </div>
+
+  <!-- "Time's up!" and "Rest time": a sleepy buddy and how long the rest has left. -->
+  <div id="nap" class="screen" hidden>
+    <div class="card buddy-card sleepy"></div>
+    <div class="right">
+      <h2></h2>
+      <div class="rest-clock"><span class="pie"></span><b></b></div>
+      <div class="actions">
+        <button class="ok" aria-label="OK">✓</button>
+        <button id="nap-grownups" class="pill subtle">Grown-ups</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friendly "almost time" nudge over the game at 5 and 1 minutes left. -->
+  <div id="nudge" hidden><span class="avatar"></span><span class="pie"></span><b></b></div>
 
   <div id="settings" hidden>
     <div class="sheet">
@@ -89,6 +132,10 @@
           <input type="range" id="brightness" min="10" max="100" step="5" />
           <span class="ico">☀️</span>
         </label>
+        <div class="me-row">
+          <button id="switch-player" class="big-round" aria-label="Switch player"><span class="avatar"></span><span class="badge">⇄</span></button>
+          <button id="edit-me" class="big-round" aria-label="Change my look"><span class="avatar"></span><span class="badge">🎨</span></button>
+        </div>
         <button id="grownups" class="pill subtle">Grown-ups</button>
       </section>
 
@@ -111,6 +158,7 @@
           <button class="pill warn" data-admin="reboot">Restart</button>
           <button class="pill warn" data-admin="poweroff">Shut down</button>
         </div>
+        <div id="admin-players"></div>
         <p id="admin-info"></p>
       </section>
     </div>

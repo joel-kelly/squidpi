@@ -4,11 +4,14 @@
 # app: no desktop, no taskbar, no other windows to switch to.
 # If Chromium ever closes, this exits, the login restarts, and it comes back.
 
-URL="http://127.0.0.1:8080/"
+# Chromium sends every *.localhost name to this computer. Each player's games
+# load from p1.squidpi.localhost, p2.squidpi.localhost, ... so each kid has
+# their own saves; the launcher being on squidpi.localhost keeps it all one site.
+URL="http://squidpi.localhost:8080/"
 
 # Wait (up to ~20 s) for the local web server.
 for _ in $(seq 40); do
-  curl -fs -o /dev/null "$URL" && break
+  curl -fs -o /dev/null "http://127.0.0.1:8080/" && break
   sleep 0.5
 done
 

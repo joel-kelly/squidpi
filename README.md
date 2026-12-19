@@ -18,7 +18,9 @@ squidpi/
 ## How it works
 
 - **The screen:** the Pi auto-logs in a `kids` account that has no password and no admin rights. That account starts Chromium in kiosk mode inside [cage](https://github.com/cage-kiosk/cage), a window manager that can only show one app. There's no desktop, taskbar or other window to switch to.
-- **The games:** each game in `games.json` is cloned from GitHub onto the Pi and served from `http://127.0.0.1:8080`, so the games work offline and only change when their repo changes.
+- **The games:** each game in `games.json` is cloned from GitHub onto the Pi and served from the Pi itself (port 8080), so the games work offline and only change when their repo changes.
+- **Players:** the launcher starts on "Who's playing?". Each kid makes a player (squid or unicorn, body colour, background) and the whole launcher takes on that look. Every player's games load from their own address (`p1.squidpi.localhost`, `p2.squidpi.localhost`, ...). Chromium treats each one as a separate website, so each kid has their own saves in every game. The games don't need to know about it. Web games (`url` in `games.json`) are shared, because they load from the internet.
+- **Play time:** after picking a player, the kid picks 15, 30, 45 or 60 minutes. A pie clock counts down: next to ⚙️ on the home screen, and as a ring around the home button in a game. A friendly nudge pops up at 5 and 1 minutes left. At zero, "Time's up!" covers the screen, the game closes (its save is kept) and that player rests for 15 minutes; the other kid can still play. The clock keeps running if they switch players or the Pi restarts. Coming back before time's up carries on where the timer was.
 - **The lockdown:** Chromium settings that the kids' account can't change block every website except the launcher, the games, and any extra hosts a game needs (listed under `allow`). Dev tools, incognito and printing are off too.
 - **Updates:** a timer runs `squidpi-update` every 10 minutes. It `git pull`s this repo and each game, rebuilds what's served, and bumps `version.json`. The launcher notices and reloads itself, but only on the home screen, never in the middle of a game. If GitHub can't be reached, nothing changes.
 
@@ -114,7 +116,8 @@ To update a game, just push to the game's own repo. The Pi checks each game's `r
 
 ### Grown-up stuff
 
-- **On the touchscreen:** tap ⚙️ for volume and brightness. **Grown-ups** asks for the PIN and has *Check for updates*, *Restart* and *Shut down*. Five wrong PINs lock it for 5 minutes.
+- **On the touchscreen:** tap ⚙️ for volume, brightness, switching player (⇄) and changing your player's look (🎨). **Grown-ups** asks for the PIN and has *Check for updates*, *Restart*, *Shut down* and *Remove a player* (this also deletes that player's saves in every game). Five wrong PINs lock it for 5 minutes.
+- **Skipping a rest:** tap the sleeping player on "Who's playing?", then **Grown-ups** and the PIN. They can then pick a new time straight away.
 - **From your laptop (the main way):** `ssh you@192.168.50.249`, then:
 
 ```
@@ -130,19 +133,19 @@ squidpi backup    save a copy of the kids' game progress
 
 ### Game saves
 
-Pocket Goblin and Pocket Gnome save progress in the browser, so the Pi keeps its own saves in the kids' Chromium profile. Updates never touch them, but reflashing the SD card wipes them. Run `squidpi backup` now and then.
+Pocket Goblin and Pocket Gnome save progress in the browser, so the Pi keeps its own saves in the kids' Chromium profile, separately for each player. Updates never touch them, but reflashing the SD card wipes them. Run `squidpi backup` now and then.
 
 To bring over a goblin or gnome they already have on github.io:
 
 1. On the computer where they've been playing, use **Grown-ups → Download backup** in the game.
 2. Copy the file to the Pi: `scp backup.json you@192.168.50.249:/tmp/`, then `sudo install -o kids -g kids -D /tmp/backup.json /home/kids/Downloads/backup.json`.
-3. In the game on the Pi, use **Grown-ups → Load backup** and pick it from Downloads.
+3. On the Pi, pick the player who should get it, open the game, use **Grown-ups → Load backup** and pick it from Downloads.
 
 ## Troubleshooting
 
 - **The screen is upside down** (it depends on the case): add `video=DSI-1:800x480@60,rotate=180` to the start of the single line in `/boot/firmware/cmdline.txt`, then reboot.
 - **Black screen after boot:** SSH in and run `squidpi logs`. The kiosk section shows what Chromium/cage said.
 - **A game can't reach its server:** add the server's hostname to the game's `allow` list.
-- **Testing the launcher on your laptop:** `SQUIDPI_DEV=1 SQUIDPI_ROOT=/tmp/sq SQUIDPI_STATE=/tmp/sq/state python3 bin/squidpi-update` (with this repo cloned to `/tmp/sq/repo`), then `SQUIDPI_WWW=/tmp/sq/www python3 server/squidpi_server.py` and open http://127.0.0.1:8080 in a window sized to 800×480.
+- **Testing the launcher on your laptop:** `SQUIDPI_DEV=1 SQUIDPI_ROOT=/tmp/sq SQUIDPI_STATE=/tmp/sq/state python3 bin/squidpi-update` (with this repo cloned to `/tmp/sq/repo`), then `SQUIDPI_WWW=/tmp/sq/www python3 server/squidpi_server.py` and open http://squidpi.localhost:8080 (not 127.0.0.1, so players work as they do on the Pi) in a window sized to 800×480.
 
 Fonts: [Fredoka](https://github.com/hafontia/Fredoka-One), SIL Open Font License (`launcher/fonts/OFL.txt`).

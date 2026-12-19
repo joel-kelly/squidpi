@@ -9,6 +9,8 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
 - **Boot:** a `kids` account (no password, no sudo) auto-logs in on tty1. Its `~/.bash_profile` runs `squidpi-kiosk`, which runs Chromium `--kiosk` inside `cage` (a single-app Wayland compositor: no desktop, no window switching). If Chromium exits, the login loops and restarts it. `cage -s` keeps Ctrl+Alt+F2 working for a grown-up console login.
 - **Serving:** `server/squidpi_server.py` (Python stdlib only, runs as `kids`, bound to 127.0.0.1:8080) serves `/opt/squidpi/www` plus a small API: `/api/status`, `/api/volume` (wpctl), `/api/brightness` (`/sys/class/backlight`), `/api/unlock` (4-digit PIN, sha256 in `/etc/squidpi/pin`, 5 wrong tries = 5-minute lockout), `/api/admin/{update,reboot,poweroff}` (token from unlock; permissions come from a polkit rule).
 - **Lockdown:** `squidpi-update` writes a Chromium managed policy (`/etc/chromium/policies/managed/squidpi.json` and the `chromium-browser` equivalent) that blocks `*` and allows only localhost/127.0.0.1, `url` games' hosts, and each game's `allow` list. Dev tools, incognito, printing, etc. are off.
+- **Players:** Chromium opens `http://squidpi.localhost:8080/` (every `*.localhost` name is loopback in Chromium; the policy's `localhost` entry covers subdomains). The launcher keeps up to 4 players in its own localStorage (`squidpi.players`: slot, theme `squid`|`unicorn`, color, bg, playUntil, playMins). The current player is in sessionStorage, so it survives update reloads but a restart asks "Who's playing?" again. Player N's games load in the iframe from `http://pN.squidpi.localhost:8080/games/<id>/`, a separate origin, so saves are per player. It's the same site as the launcher, so storage isn't third-party. Re-making a player in a freed slot finds that slot's old saves again, unless a grown-up removed it: removal loads `clear.html` on `pN.` in a hidden frame to wipe it. No kids' names anywhere (public repo; the picker is pictures only).
+- **Play timer:** picking a free player asks 15/30/45/60 min. `playUntil` is wall-clock time: playing until then, resting for `REST_MINUTES` (15) after, then free. Switching players or rebooting doesn't pause it. At zero the launcher shows "Time's up!" and **closes the open game on purpose**; this is the one exception to "never interrupt a game". A grown-up PIN on a resting player skips the rest.
 - **Games** are listed in `games.json`. `repo` games are shallow-cloned into `/opt/squidpi/www/games/<id>/` and run offline, inside an iframe in the launcher. `url` games load from the web. Saves are localStorage in the kids' Chromium profile (`~kids/.config/chromium`). **Never wipe that profile.**
 - **Deployment is pull-based.** `squidpi-update.timer` runs `bin/squidpi-update` as root every ~10 min. It `git fetch`es this repo (`/opt/squidpi/repo`) and each game, `reset --hard`s to the remote, copies `launcher/` into www, rewrites the policy and bumps `www/version.json`. If files under `install.sh`, `system/`, `server/` or `bin/` changed, it re-runs `install.sh --from-update`, which skips apt but re-applies everything else. The launcher polls `version.json` every 60 s and reloads itself, but only on the home screen (never mid-game). GitHub never connects to the Pi; no secrets are involved.
 - **CI:** `.github/workflows/check.yml` validates `games.json` (`.github/check_games.py`), compiles the Python, `bash -n` and shellchecks the scripts. The Pi deploys whatever is on `main`, so keep that check green.
@@ -32,7 +34,8 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
 - The repo is **public**. No secrets, PINs, tokens or personal info in it.
 - Keep the Pi side dependency-light: Python stdlib, bash, apt packages only. No npm/pip on the Pi, no build steps for the launcher.
 - Anything kid-facing must work by touch with big targets, on 800×480, without reading. Don't let a 4-year-old reach anything destructive without the PIN.
-- Never reload or restart the kiosk while a game is open. Updates wait for the home screen.
+- Never reload or restart the kiosk while a game is open. Updates wait for the home screen. (The play timer's "Time's up" closing the game is deliberate.)
+- Game URLs must stay on the player's `pN.` address; never load a `repo` game from the launcher's own origin, or saves get shared between kids.
 - Test launcher changes locally at 800×480 (see README "Testing the launcher on your laptop"; `SQUIDPI_DEV=1` skips the root-only policy write).
 - Changes to `system/`, `server/`, `bin/` or `install.sh` re-run the installer on the Pi automatically, so make sure `install.sh` stays safe to re-run.
 
@@ -55,13 +58,15 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
    - The display isn't upside down (README has the `cmdline.txt` rotate fix).
    - Chromium can't reach other sites (try a link in a game).
    - Pushing a change to `games.json` shows up within about 10 minutes.
-3. Known issue to check: Pocket Goblin's first-run "A wild goblin appeared!" dialog is cut off on the right at 800 px wide in its desktop (fine-pointer) layout. Either fix it in the joel-kelly/pocket_goblin repo, or check whether the Pi reports `pointer: coarse` and gets the touch layout.
-4. Pocket Gnome assumes a real keyboard (the Pebble covers it). Check that the 4-year-old can still get around it.
-5. Later:
+3. Check on the Pi that players work: `squidpi.localhost` loads, each player's games keep separate saves, the timer runs out properly, and the policy allows `pN.squidpi.localhost`. The Pi has no clock battery: if it boots offline, its clock may be off and the timer with it. Times more than an hour ahead are ignored, so nobody gets locked out.
+4. Known issue to check: Pocket Goblin's first-run "A wild goblin appeared!" dialog is cut off on the right at 800 px wide in its desktop (fine-pointer) layout. Either fix it in the joel-kelly/pocket_goblin repo, or check whether the Pi reports `pointer: coarse` and gets the touch layout.
+5. Pocket Gnome assumes a real keyboard (the Pebble covers it). Check that the 4-year-old can still get around it.
+6. Later:
    - Port Joel's pygame project to a browser game and add it to `games.json`.
    - Find more kid-safe HTML games.
    - Maybe an idle screen dim.
    - Maybe let the launcher restore the last game after a reboot.
+   - Players: per-kid max time, or a chime/sound for the time nudges.
 
 ## Possible gotchas
 

@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>clear</title>
+<script>
+// When a grown-up removes a player, the launcher loads this page in a hidden
+// frame on that player's own address (p<N>.squidpi.localhost) to wipe their
+// game saves there. It does nothing anywhere else, so the launcher's own
+// storage (the list of players) is never touched.
+(async () => {
+  if (!/^p\d+\./.test(location.hostname) || location.hash !== '#squidpi-clear') return;
+  try { localStorage.clear(); } catch {}
+  try { sessionStorage.clear(); } catch {}
+  try { for (const db of await indexedDB.databases()) indexedDB.deleteDatabase(db.name); } catch {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  parent.postMessage('squidpi-cleared', '*');
+})();
+</script>
