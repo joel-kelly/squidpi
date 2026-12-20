@@ -13,7 +13,8 @@ let busy = false;
 
 /* ---------------- looks ---------------- */
 // Each player picks a buddy (squid or unicorn), a body colour [main, darker]
-// and a background [top, middle, bottom]. Names are only for the saved data.
+// and a background [top, middle, bottom]. Colour/background names are only for
+// the saved data. Kids' own names live only in the Pi's browser storage, never in git.
 
 const THEMES = {
   squid: {
@@ -169,6 +170,7 @@ function status(p, now = Date.now()) {
 }
 const playLeft = p => Math.max(0, (p.playUntil || 0) - Date.now());
 const restLeft = p => Math.max(0, (p.playUntil || 0) + REST_MINUTES * MIN - Date.now());
+const nameOf = p => (typeof p.name === 'string' ? p.name.trim() : '');
 const minsText = ms => String(Math.ceil(ms / MIN));
 
 function setPie(el, frac) { el.style.setProperty('--p', Math.max(0, Math.min(1, frac)).toFixed(3)); }
@@ -260,6 +262,10 @@ function applyLook() {
   const m = $('#mascot');
   m.innerHTML = buddySVG(p.theme);
   m.setAttribute('aria-label', p.theme === 'unicorn' ? 'My unicorn' : 'My squid');
+  // the header shows whose turn it is ("squidpi" until someone picks)
+  const title = $('#title'), name = me ? nameOf(me) : '';
+  if (name) { title.textContent = ''; const s = document.createElement('span'); s.textContent = name; title.append(s); }
+  else title.innerHTML = 'squid<span>pi</span>';
   m.querySelectorAll('.pupil, .glint').forEach(c => { c.dataset.cx = c.getAttribute('cx'); c.dataset.cy = c.getAttribute('cy'); });
   $('#home').innerHTML = buddySVG(p.theme);
   document.querySelectorAll('.me-row .avatar').forEach(a => { a.innerHTML = buddySVG(p.theme); });
@@ -375,9 +381,15 @@ function showWho() {
   for (const p of players) {
     const b = document.createElement('button');
     b.className = 'card';
-    b.setAttribute('aria-label', 'Player ' + p.slot);
+    b.setAttribute('aria-label', nameOf(p) || 'Player ' + p.slot);
     paint(b, p);
     b.innerHTML = buddySVG(p.theme);
+    if (nameOf(p)) {
+      const n = document.createElement('span');
+      n.className = 'who-name';
+      n.textContent = nameOf(p);
+      b.append(n);
+    }
     const st = status(p);
     if (st !== 'free') {
       // a little clock: time left to play, or (with a moon) rest left
@@ -399,7 +411,6 @@ function showWho() {
     add.addEventListener('click', () => openMaker(null));
     cards.append(add);
   }
-  $('#who [data-who-close]').hidden = !(me && status(me) === 'playing');
   $('#who').hidden = false;
 }
 
@@ -453,15 +464,19 @@ let draft = null, editing = null;
 function openMaker(p) {
   editing = p;
   if (p) {
-    draft = { theme: p.theme, color: p.color, bg: p.bg };
+    draft = { theme: p.theme, color: p.color, bg: p.bg, name: nameOf(p) };
   } else {
     // start with a colour nobody else has
     const taken = new Set(players.filter(o => o.theme === 'squid').map(o => o.color));
     const color = Object.keys(THEMES.squid.colors).find(c => !taken.has(c)) || 'pink';
-    draft = { theme: 'squid', color, bg: 'ocean' };
+    draft = { theme: 'squid', color, bg: 'ocean', name: '' };
   }
+  const input = $('#maker-name');
+  input.value = draft.name;
+  input.classList.remove('wrong');
   drawMaker();
   $('#maker').hidden = false;
+  if (!p) input.focus();
 }
 
 function drawMaker() {
@@ -507,11 +522,18 @@ function pickTheme(theme) {
     const from = Object.keys(THEMES[draft.theme][key]), to = Object.keys(THEMES[theme][key]);
     return to[Math.max(0, from.indexOf(old))] || to[0];
   };
-  draft = { theme, color: swap('colors', draft.color), bg: swap('bgs', draft.bg) };
+  draft = { ...draft, theme, color: swap('colors', draft.color), bg: swap('bgs', draft.bg) };
   drawMaker();
 }
 
 function makerDone() {
+  const input = $('#maker-name');
+  draft.name = input.value.trim().slice(0, 12);
+  if (!draft.name) {                       // a name is needed: wiggle the box and put the cursor in it
+    input.classList.remove('wrong'); void input.offsetWidth; input.classList.add('wrong');
+    input.focus();
+    return;
+  }
   let p = editing;
   if (p) {
     Object.assign(p, draft);
@@ -738,7 +760,7 @@ function renderAdminPlayers() {
   for (const p of players) {
     const b = document.createElement('button');
     b.className = 'mini-card';
-    b.setAttribute('aria-label', 'Remove player ' + p.slot);
+    b.setAttribute('aria-label', 'Remove ' + (nameOf(p) || 'player ' + p.slot));
     paint(b, p);
     b.innerHTML = buddySVG(p.theme) + '<span class="badge">✕</span>';
     b.addEventListener('click', () => removePlayer(p));
@@ -749,7 +771,7 @@ function renderAdminPlayers() {
 
 async function removePlayer(p) {
   if (!token) return;
-  if (!confirm('Remove this player? Their saved progress in every game is deleted too.')) return;
+  if (!confirm(`Remove ${nameOf(p) || 'this player'}? Their saved progress in every game is deleted too.`)) return;
   $('#admin-info').textContent = 'Removing…';
   const ok = await clearSaves(p.slot);
   players = players.filter(o => o !== p);
@@ -835,10 +857,13 @@ function setupSettings() {
   $('#gpu-open').addEventListener('click', showGpu);
   $('#gpu-back').addEventListener('click', () => showSection('admin'));
 
-  $('#who [data-who-close]').addEventListener('click', () => { if (me) $('#who').hidden = true; });
   document.querySelectorAll('[data-pick-theme]').forEach(b => b.addEventListener('click', () => pickTheme(b.dataset.pickTheme)));
   $('#maker .ok').addEventListener('click', makerDone);
   $('#maker .cancel').addEventListener('click', closeMaker);
+  $('#maker-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); makerDone(); } });
+  $('#maker-name').addEventListener('input', () => $('#maker-name').classList.remove('wrong'));
+  // tapping a colour or theme keeps the cursor in the name box, so typing and Enter still work
+  $('#maker').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
 
   document.querySelectorAll('[data-mins]').forEach(b => b.addEventListener('click', e => startPlaying(+b.dataset.mins, e.clientX, e.clientY)));
   $('#howlong [data-howlong-close]').addEventListener('click', () => { $('#howlong').hidden = true; howFor = null; showWho(); });

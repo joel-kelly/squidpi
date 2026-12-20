@@ -41,7 +41,7 @@
 
   <header>
     <button id="mascot" aria-label="My buddy"></button>
-    <h1>squid<span>pi</span></h1>
+    <h1 id="title">squid<span>pi</span></h1>
     <div id="clock" hidden aria-label="Time left"><span class="pie"></span><b></b></div>
     <button id="gear" aria-label="Settings">
       <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm7.4-2.5a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9c-.6.2-1.2.6-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.9c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5-2.2-1.6Z"/></svg>
@@ -65,12 +65,14 @@
   <div id="who" hidden>
     <h2>Who's playing?</h2>
     <div class="cards"></div>
-    <button class="close" data-who-close aria-label="Close">✕</button>
   </div>
 
-  <!-- Make (or change) a player: squid or unicorn, body colour, background. -->
+  <!-- Make (or change) a player: name, squid or unicorn, body colour, background. -->
   <div id="maker" hidden>
-    <div class="preview card"></div>
+    <div class="preview-col">
+      <div class="preview card"></div>
+      <input id="maker-name" type="text" maxlength="12" placeholder="Name" autocomplete="off" spellcheck="false" aria-label="Name" />
+    </div>
     <div class="controls">
       <div class="themes">
         <button data-pick-theme="squid" aria-label="Squid"></button>

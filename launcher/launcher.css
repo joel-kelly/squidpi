@@ -116,6 +116,7 @@ h1 {
   color: var(--text);
   text-shadow: 0 3px 0 rgba(0,0,0,.25);
 }
+h1 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 4px; }
 h1 span { color: var(--buddy); }
 [data-theme="unicorn"] h1 { text-shadow: 0 3px 0 rgba(255,255,255,.8); }
 [data-theme="unicorn"] h1 span {
@@ -151,7 +152,7 @@ h1 span { color: var(--buddy); }
     var(--c);
   box-shadow: 0 7px 0 color-mix(in srgb, var(--c), #000 35%), 0 12px 22px rgba(0,0,0,.35);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 14px 10px 26px;
+  padding: 14px 10px;
   color: #fff;
   transition: transform .12s ease, box-shadow .12s ease;
   animation: pop-in .5s cubic-bezier(.3,1.6,.5,1) backwards;
@@ -161,15 +162,6 @@ h1 span { color: var(--buddy); }
 .tile .icon { width: 84px; height: 84px; display: grid; place-items: center; font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
 .tile .icon img { width: 100%; height: 100%; image-rendering: pixelated; }
 .tile .name { font-weight: 600; font-size: 21px; line-height: 1.05; text-align: center; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
-/* a row of suckers (squid) or little stars (unicorn) along the bottom of each tile */
-.tile::after {
-  content: ""; position: absolute; left: 22px; right: 22px; bottom: 10px; height: 10px;
-  background: radial-gradient(circle, rgba(255,255,255,.55) 0 3.5px, rgba(255,255,255,.18) 4px 5px, transparent 5.5px) center / 18px 10px repeat-x;
-}
-[data-theme="unicorn"] .tile::after {
-  height: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M10 0l1.8 4.2L16 6l-4.2 1.8L10 12 8.2 7.8 4 6l4.2-1.8z' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E") center / 20px 12px repeat-x;
-}
 .tile:hover .icon { animation: wobble .6s ease-in-out; }
 @keyframes wobble { 30% { transform: rotate(-8deg) scale(1.06); } 60% { transform: rotate(6deg); } }
 @keyframes pop-in { from { transform: scale(.4) translateY(30px); opacity: 0; } }
@@ -232,7 +224,6 @@ h1 span { color: var(--buddy); }
 #who { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
 #who h2 { margin: 0; font-size: 46px; font-weight: 700; text-shadow: 0 4px 0 rgba(0,0,0,.3); animation: pop-in .4s cubic-bezier(.3,1.6,.5,1) backwards; }
 #who .cards { display: flex; gap: 22px; justify-content: center; }
-#who .close { position: absolute; top: 16px; right: 18px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.16); font-size: 24px; color: #fff; }
 
 .card {
   --bg1: #1f6f8b; --bg2: #0d3b66; --bg3: #061a33;
@@ -248,11 +239,30 @@ h1 span { color: var(--buddy); }
 .card:nth-child(4) { animation-delay: .21s; } .card:nth-child(5) { animation-delay: .28s; }
 .card:active { transform: translateY(5px) scale(.96); }
 .card svg { width: 104px; height: 135px; }
+/* the player's name along the bottom of their card */
+.card .who-name {
+  position: absolute; left: 8px; right: 8px; bottom: 12px;
+  font-size: 22px; font-weight: 700; line-height: 1.1; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35);
+}
+.card[data-theme="unicorn"] .who-name { color: var(--plum); text-shadow: 0 2px 0 rgba(255,255,255,.7); }
 .card.add { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 4px rgba(255,255,255,.3); font-size: 84px; font-weight: 600; color: rgba(255,255,255,.75); border: 0; }
 
 /* ---------- make a player ---------- */
 #maker { display: flex; gap: 22px; padding: 22px 24px; }
-#maker .preview { width: 250px; height: 100%; flex: none; animation: none; cursor: default; }
+#maker .preview-col { width: 250px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+#maker .preview { width: 100%; height: auto; flex: 1; min-height: 0; animation: none; cursor: default; }
+#maker-name {
+  width: 100%; height: 62px; border: 0; border-radius: 22px; outline: none;
+  padding: 0 16px; text-align: center;
+  font: 700 28px "Fredoka", system-ui, sans-serif; color: #3b1f4a;
+  background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 4px transparent;
+  user-select: text;
+}
+#maker-name::placeholder { color: #c3b2d0; }
+#maker-name:focus { box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 4px #ffd166; }
+#maker-name.wrong { animation: shake .4s; box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 4px #ff6b6b; }
 #maker .preview svg { width: 180px; height: 234px; }
 #maker .preview:active { transform: none; }
 #maker .controls { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
