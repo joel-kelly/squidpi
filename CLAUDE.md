@@ -11,7 +11,7 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
 - **Lockdown:** `squidpi-update` writes a Chromium managed policy (`/etc/chromium/policies/managed/squidpi.json` and the `chromium-browser` equivalent) that blocks `*` and allows only localhost/127.0.0.1, `url` games' hosts, and each game's `allow` list. Dev tools, incognito, printing, etc. are off.
 - **Players:** Chromium opens `http://squidpi.localhost:8080/` (every `*.localhost` name is loopback in Chromium; the policy's `localhost` entry covers subdomains). The launcher keeps up to 4 players in its own localStorage (`squidpi.players`: slot, name, theme `squid`|`unicorn`, color, bg, playUntil, playMins). The current player is in sessionStorage, so it survives update reloads but a restart asks "Who's playing?" again. Player N's games load in the iframe from `http://pN.squidpi.localhost:8080/games/<id>/`, a separate origin, so saves are per player. It's the same site as the launcher, so storage isn't third-party. Re-making a player in a freed slot finds that slot's old saves again, unless a grown-up removed it: removal loads `clear.html` on `pN.` in a hidden frame to wipe it. Each player has a name (typed when making the player; shown on their picker card and in the header instead of "squidpi"). Names live only in the Pi's browser storage: never put kids' names in the repo (it's public).
 - **Play timer:** picking a free player asks 15/30/45/60 min. `playUntil` is wall-clock time: playing until then, resting for `REST_MINUTES` (15) after, then free. Switching players or rebooting doesn't pause it. At zero the launcher shows "Time's up!" and **closes the open game on purpose**; this is the one exception to "never interrupt a game". A grown-up PIN on a resting player skips the rest.
-- **Games** are listed in `games.json`. `repo` games are shallow-cloned into `/opt/squidpi/www/games/<id>/` and run offline, inside an iframe in the launcher. `url` games load from the web. Saves are localStorage in the kids' Chromium profile (`~kids/.config/chromium`). **Never wipe that profile.**
+- **Games** are listed in `games.json`. `repo` games are shallow-cloned into `/opt/squidpi/www/games/<id>/` and run offline, inside an iframe in the launcher. `url` games load from the web. `dos` games run in js-dos (vendored in `launcher/vendor/js-dos/`, GPL-2.0) via `launcher/dos.html?id=<id>` on the player's `pN.` origin. Their files are copied by hand to `/var/lib/squidpi/dos/<folder>/` (dosbox.conf + whatever it mounts, tested with DOSBox on a PC first; never in git: copyrighted). `squidpi-update` zips that folder into `www/games/<id>/game.jsdos` (conf at `.jsdos/dosbox.conf`, folder entries included or js-dos can't create them) and leaves the tile out of `www/games.json` until the folder exists. js-dos keeps saves and a cached copy of the bundle in OPFS, and writes saves only when asked: `dos.html` saves every 2 min and when the launcher posts `squidpi-save` before closing a game (home button or time's up; it waits up to 4 s for `squidpi-saved`). `clear.html` wipes OPFS too. Saves are localStorage in the kids' Chromium profile (`~kids/.config/chromium`). **Never wipe that profile.**
 - **Deployment is pull-based.** `squidpi-update.timer` runs `bin/squidpi-update` as root every ~10 min. It `git fetch`es this repo (`/opt/squidpi/repo`) and each game, `reset --hard`s to the remote, copies `launcher/` into www, rewrites the policy and bumps `www/version.json`. If files under `install.sh`, `system/`, `server/` or `bin/` changed, it re-runs `install.sh --from-update`, which skips apt but re-applies everything else. The launcher polls `version.json` every 60 s and reloads itself, but only on the home screen (never mid-game). GitHub never connects to the Pi; no secrets are involved.
 - **CI:** `.github/workflows/check.yml` validates `games.json` (`.github/check_games.py`), compiles the Python, `bash -n` and shellchecks the scripts. The Pi deploys whatever is on `main`, so keep that check green.
 
@@ -20,7 +20,7 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
 | path | what |
 |---|---|
 | `games.json` | the tiles (max 8). Fields: id, title, repo+ref or url, path, icon (emoji or `icons/x.svg`), color, home corner, allow |
-| `launcher/` | index.html / launcher.css / launcher.js, no build step, no network dependencies. Fredoka font vendored (OFL). |
+| `launcher/` | index.html / launcher.css / launcher.js, no build step, no network dependencies. Fredoka font vendored (OFL). `dos.html` + `vendor/js-dos/` run DOS games. |
 | `server/squidpi_server.py` | local server + API |
 | `bin/squidpi-update` | pull + build (Python) |
 | `bin/squidpi-kiosk` | cage + Chromium launch |
@@ -59,9 +59,10 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
    - Chromium can't reach other sites (try a link in a game).
    - Pushing a change to `games.json` shows up within about 10 minutes.
 3. Check on the Pi that players work: `squidpi.localhost` loads, each player's games keep separate saves, the timer runs out properly, and the policy allows `pN.squidpi.localhost`. The Pi has no clock battery: if it boots offline, its clock may be off and the timer with it. Times more than an hour ahead are ignored, so nobody gets locked out.
-4. Known issue to check: Pocket Goblin's first-run "A wild goblin appeared!" dialog is cut off on the right at 800 px wide in its desktop (fine-pointer) layout. Either fix it in the joel-kelly/pocket_goblin repo, or check whether the Pi reports `pointer: coarse` and gets the touch layout.
-5. Pocket Gnome assumes a real keyboard (the Pebble covers it). Check that the 4-year-old can still get around it.
-6. Later:
+4. Carmen Sandiego (DOS, Deluxe CD): Joel has the ISO. Next he sets it up in DOSBox Staging on Windows (README "Adding a DOS game"), then copies the folder to the Pi once it's reflashed. Check on the Pi: load time and memory for the ISO, touch/mouse in the game, sound, and that saves survive the home button.
+5. Known issue to check: Pocket Goblin's first-run "A wild goblin appeared!" dialog is cut off on the right at 800 px wide in its desktop (fine-pointer) layout. Either fix it in the joel-kelly/pocket_goblin repo, or check whether the Pi reports `pointer: coarse` and gets the touch layout.
+6. Pocket Gnome assumes a real keyboard (the Pebble covers it). Check that the 4-year-old can still get around it.
+7. Later:
    - Port Joel's pygame project to a browser game and add it to `games.json`.
    - Find more kid-safe HTML games.
    - Maybe an idle screen dim.
@@ -71,6 +72,8 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
    - **3D-print a new enclosure.** The current SmartiPi case leaves the Pi very exposed on the back. Design one that covers it (and has a spot for the power button above), printed on Joel's Prusa.
 
 ## Possible gotchas
+
+- js-dos (8.5.4) looks its bundle cache up by URL and never revalidates, so `dos.html` adds `?v=<Last-Modified + size>`, deletes older cached copies, and pins the saves key with `fsChanges.urlToKey`. Don't drop any of those, or updated games never load / saves vanish on update. Keep `pathPrefix` pointing at the vendored emulators (its default is a CDN).
 
 - The Chromium package is `chromium` on newer Raspberry Pi OS and `chromium-browser` on Bookworm. `install.sh` picks whichever exists, and `squidpi-kiosk` uses whichever binary is installed.
 - Chromium's URLBlocklist applies to navigations (including iframes), not `fetch()`. The `allow` lists are there so a game's backend calls are explicitly allowed, not because they'd otherwise be blocked.

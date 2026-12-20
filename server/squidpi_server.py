@@ -219,6 +219,9 @@ def valid_token(tok):
 
 class Handler(SimpleHTTPRequestHandler):
     server_version = "squidpi"
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+                      ".wasm": "application/wasm",          # DOS emulator (js-dos)
+                      ".jsdos": "application/zip"}          # a packaged DOS game
 
     def log_message(self, fmt, *args):   # keep the journal quiet
         pass

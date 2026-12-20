@@ -20,8 +20,12 @@ for i, g in enumerate(games, 1):
     seen.add(g.get("id"))
     if not g.get("title"):
         errors.append(f"{name}: needs a 'title'")
-    if not (g.get("repo") or g.get("url")):
-        errors.append(f"{name}: needs a 'repo' (downloaded to the Pi) or a 'url' (loaded from the web)")
+    kinds = [k for k in ("repo", "url", "dos") if g.get(k)]
+    if len(kinds) != 1:
+        errors.append(f"{name}: needs exactly one of 'repo' (downloaded to the Pi), 'url' (loaded from the web) "
+                      f"or 'dos' (a DOS game copied to the Pi by hand)")
+    if g.get("dos") and not re.match(r"^[a-z0-9][a-z0-9_-]{0,40}$", str(g["dos"])):
+        errors.append(f"{name}: 'dos' is a folder name in /var/lib/squidpi/dos: lowercase letters, digits, - or _")
     if g.get("home", "bottom-left") not in ("bottom-left", "bottom-right", "top-left", "top-right"):
         errors.append(f"{name}: 'home' should be bottom-left, bottom-right, top-left or top-right")
     icon = g.get("icon", "")

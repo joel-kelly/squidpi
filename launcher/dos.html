@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DOS game</title>
+<link rel="stylesheet" href="/vendor/js-dos/js-dos.css" />
+<style>
+  html, body, #dos { margin: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  /* js-dos pops up "Saving game" notes; the kids don't need to see them. */
+  #dos .toast, #dos [class*="toast"] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="dos"></div>
+<script src="/vendor/js-dos/js-dos.js"></script>
+<script>
+// Runs one DOS game (games.json "dos" entry) in the launcher's game frame.
+//
+// The launcher opens this as http://p<N>.squidpi.localhost:8080/dos.html?id=<id>,
+// so js-dos keeps that player's changes (their saved games) in that address's
+// own browser storage: each player has separate saves, like every other game.
+// The game itself (game.jsdos) is built by squidpi-update from the files a
+// grown-up copied to /var/lib/squidpi/dos/<folder>/.
+//
+// js-dos only writes the changes to storage when asked, so this page saves
+// every two minutes, and the launcher asks it to save before it closes a game.
+//
+// js-dos also keeps a copy of game.jsdos in storage (one per player), looked
+// up by its address and never checked again. So the address carries the
+// file's date and size, copies of older versions are deleted, and the saves
+// are filed under a name that stays the same when the game is updated.
+(async () => {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  if (!/^[a-z0-9][a-z0-9_-]{0,40}$/.test(id)) return;
+  const file = '/games/' + id + '/game.jsdos';
+
+  let url = file;
+  try {
+    const r = await fetch(file, { method: 'HEAD', cache: 'no-store' });
+    url += '?v=' + encodeURIComponent(r.headers.get('Last-Modified') + ' ' + r.headers.get('Content-Length'));
+  } catch {}
+  try {
+    let cached = await navigator.storage.getDirectory();
+    for (const name of ['jsdos', 'caches', 'bundles']) cached = await cached.getDirectoryHandle(name);
+    const keep = url.replace(/[^a-zA-Z0-9._-]/g, '_').substring(0, 200);   // how js-dos names it
+    const mine = file.replace(/[^a-zA-Z0-9._-]/g, '_');
+    for await (const name of cached.keys()) {
+      if (name.startsWith(mine) && name !== keep) await cached.removeEntry(name);
+    }
+  } catch {}      // nothing cached yet
+
+  const dos = Dos(document.getElementById('dos'), {
+    url,
+    fsChanges: { urlToKey: () => file + '.changes' },   // saves survive game updates
+    pathPrefix: '/vendor/js-dos/emulators/',   // never the js-dos website
+    backend: 'dosbox',
+    backendLocked: true,
+    kiosk: true,             // just the game: no js-dos menus
+    noCloud: true,           // no js-dos accounts or cloud saves
+    autoStart: true,
+    renderAspect: '4/3',
+    imageRendering: 'pixelated',
+    theme: 'dark',
+  });
+
+  let saving = null;
+  function save() {
+    if (!saving) {
+      saving = Promise.resolve()
+        .then(() => dos.save())
+        .catch(e => console.warn('squidpi: save failed', e))
+        .finally(() => { saving = null; });
+    }
+    return saving;
+  }
+
+  setInterval(save, 2 * 60 * 1000);
+  addEventListener('pagehide', save);
+
+  // The launcher says "squidpi-save" just before it closes the game (home
+  // button or time's up) and waits a moment for "squidpi-saved".
+  addEventListener('message', e => {
+    if (e.source !== parent || e.data !== 'squidpi-save') return;
+    save().then(() => parent.postMessage('squidpi-saved', '*'));
+  });
+})();
+</script>
+</body>
+</html>

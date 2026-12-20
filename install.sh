@@ -62,7 +62,7 @@ install -m 644 -o "$KIDS_USER" -g "$KIDS_USER" "$REPO/system/kids-bash_profile" 
 loginctl enable-linger "$KIDS_USER"
 
 # ---------------------------------------------------------------- grown-ups PIN
-mkdir -p /etc/squidpi /var/lib/squidpi
+mkdir -p /etc/squidpi /var/lib/squidpi /var/lib/squidpi/dos   # dos/: DOS game files, copied by hand
 if [ ! -s /etc/squidpi/pin ]; then
   if [ -t 0 ]; then
     while true; do

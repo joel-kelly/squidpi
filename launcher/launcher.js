@@ -214,10 +214,13 @@ function timesUp() {
   $('#maker').hidden = true; $('#howlong').hidden = true;
   showNap(p, 'up');
   setMe(null);
-  // close the game behind the "Time's up" screen (its saves are already in storage)
-  setTimeout(() => {
+  // close the game behind the "Time's up" screen (its saves are already in
+  // storage, except a DOS game's, which gets a moment to save first)
+  setTimeout(async () => {
     if ($('#player').hidden) return;
+    await saveOpenGame();
     $('#frame').src = 'about:blank';
+    openGame = null;
     $('#player').hidden = true;
     renderGrid();
   }, 1500);
@@ -343,6 +346,7 @@ function renderGrid() {
 
 function gameUrl(g) {
   if (g.url) return g.url;     // web games can't be split per player
+  if (g.dos) return playerOrigin(me.slot) + '/dos.html?id=' + encodeURIComponent(g.id);
   return playerOrigin(me.slot) + '/games/' + encodeURIComponent(g.id) + '/' + (g.path || '');
 }
 
@@ -353,6 +357,7 @@ async function launch(g, x, y) {
   await inkAt(x, y);
   const frame = $('#frame');
   frame.src = gameUrl(g);
+  openGame = g;
   $('#home').dataset.pos = g.home || 'bottom-left';
   $('#player').hidden = false;
   watchFrameRate(g.title);
@@ -360,13 +365,29 @@ async function launch(g, x, y) {
   setTimeout(() => { inkAway(); busy = false; }, 120);
 }
 
+// DOS games keep their saves in memory until told to write them to storage,
+// so ask the open one to save before closing it. Other games save as they go.
+let openGame = null;
+function saveOpenGame() {
+  const frame = $('#frame');
+  if (!openGame || !openGame.dos || !frame.contentWindow) return Promise.resolve();
+  return new Promise(done => {
+    const t = setTimeout(finish, 4000);          // never get stuck on a hung game
+    function finish() { clearTimeout(t); removeEventListener('message', onMsg); done(); }
+    function onMsg(e) { if (e.source === frame.contentWindow && e.data === 'squidpi-saved') finish(); }
+    addEventListener('message', onMsg);
+    frame.contentWindow.postMessage('squidpi-save', '*');   // nothing secret in it
+  });
+}
+
 async function goHome(e) {
   if (busy) return;
   busy = true;
   const r = e.currentTarget.getBoundingClientRect();
-  await inkAt(r.left + r.width / 2, r.top + r.height / 2);
+  await Promise.all([inkAt(r.left + r.width / 2, r.top + r.height / 2), saveOpenGame()]);
   $('#player').hidden = true;
   $('#frame').src = 'about:blank';
+  openGame = null;
   renderGrid();
   inkAway();
   busy = false;
