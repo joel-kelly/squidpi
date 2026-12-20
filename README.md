@@ -104,6 +104,7 @@ Add an entry to `games.json`, commit and push. That's it.
 | `title` | text on the tile |
 | `repo` + `ref` | a GitHub repo with an `index.html` at the top level, and the branch to use. Any plain HTML/JS game works; a game that needs a build step should commit its built files to a branch and use that as `ref`. |
 | `path` | optional: page to open if it isn't `index.html` at the top, e.g. `"dist/index.html"` |
+| `dos` | instead of `repo`: a DOS game, run by an emulator in the launcher. The value is its folder name on the Pi. See "Adding a DOS game" below. |
 | `url` | instead of `repo`: load a game straight from the web. Its site gets added to the allowlist automatically. Some sites refuse to be shown inside another page, in which case this won't work. |
 | `icon` | an emoji, or an image in `launcher/icons/` (e.g. `"icons/squid_math.svg"`) |
 | `color` | tile color |
@@ -113,6 +114,63 @@ Add an entry to `games.json`, commit and push. That's it.
 Eight tiles fit on screen. When you push, GitHub runs a quick check (the **Actions** tab, or a ✓/✗ next to the commit). A ✗ means something in `games.json` is off. Fix it before the Pi pulls it.
 
 To update a game, just push to the game's own repo. The Pi checks each game's `ref` every 10 minutes too.
+
+### Adding a DOS game
+
+Old PC games (like *Where in the World Is Carmen Sandiego? Deluxe*) run in [js-dos](https://js-dos.com), a DOSBox emulator stored in `launcher/vendor/js-dos/`. It works offline, and each player has their own saves, like any other game. The game files themselves are **never** put in this repo (it's public and the games are copyrighted). They live only on the Pi, in `/var/lib/squidpi/dos/<folder>/`, and the tile stays hidden until they're there.
+
+**1. Get it working on your PC with DOSBox.** Install [DOSBox Staging](https://www.dosbox-staging.org/). Make a folder, say `C:\squidpi-dos\carmen`, containing:
+
+- `cd.iso`: your disc image (rename it to that)
+- an empty folder called `c` (the game's "hard disk")
+- `dosbox.conf`, a text file:
+
+```ini
+[autoexec]
+mount c c
+imgmount d cd.iso -t iso
+c:
+```
+
+Run it from that folder (in PowerShell; adjust the path to wherever DOSBox Staging installed):
+
+```powershell
+cd C:\squidpi-dos\carmen
+& "C:\Program Files\DOSBox Staging\dosbox.exe" -conf dosbox.conf
+```
+
+At the `C:\>` prompt, type `d:` then `dir` to look at the CD, run its installer, and install onto drive C (pick Sound Blaster if it asks about sound). The installed files land in the `c` folder. Then add the commands that start the game to the end of `dosbox.conf`, e.g.:
+
+```ini
+cd \carmen
+carmen
+```
+
+Run DOSBox again: it should go straight into the game. Play a bit, and save, to check everything works. Don't add `exit`: when the game quits the kids should land at a `C:\>` prompt, not a black screen.
+
+**2. Copy the folder to the Pi** (PowerShell on your PC):
+
+```powershell
+scp -r C:\squidpi-dos\carmen you@192.168.50.249:
+```
+
+```powershell
+ssh -t you@192.168.50.249 "sudo rm -rf /var/lib/squidpi/dos/carmen && sudo mv ~/carmen /var/lib/squidpi/dos/ && sudo squidpi-update"
+```
+
+**3. Add the tile** to `games.json` (the Carmen tile is already there) and push:
+
+```json
+{ "id": "carmen", "title": "Carmen Sandiego", "dos": "carmen", "icon": "🕵️", "color": "#c8102e", "home": "bottom-left" }
+```
+
+`squidpi-update` packs the folder into `www/games/<id>/game.jsdos`, again whenever the files in it change. Player saves are kept through that. To change a setting, edit `dosbox.conf` on your PC, test it, and copy the folder again.
+
+Good to know:
+
+- The whole folder is loaded into memory when the game starts, so smaller is better. A few hundred MB is fine on a Pi 4. If the CD is huge, try copying just the files the game needs from the CD into a folder and using `mount d cdfiles -t cdrom` instead of `imgmount`.
+- A plain `.iso` holds no CD music tracks. If the game played music straight off the disc, you'd need a `.cue`/`.bin` image instead (`imgmount d game.cue -t iso`); that's untested here.
+- js-dos keeps its own copy of the game in each player's browser storage (so a 300 MB game uses 300 MB per player), and saves every 2 minutes and when the game is closed.
 
 ### Grown-up stuff
 

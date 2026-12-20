@@ -20,6 +20,14 @@
       "color": "#e0525a",
       "home": "bottom-left",
       "allow": ["gnomageddon-leaderboard.joel-alexander-kelly.workers.dev"]
+    },
+    {
+      "id": "carmen",
+      "title": "Carmen Sandiego",
+      "dos": "carmen",
+      "icon": "🕵️",
+      "color": "#c8102e",
+      "home": "bottom-left"
     }
   ]
 }

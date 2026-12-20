@@ -12,6 +12,11 @@
   try { sessionStorage.clear(); } catch {}
   try { for (const db of await indexedDB.databases()) indexedDB.deleteDatabase(db.name); } catch {}
   try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  // DOS games (js-dos) keep their saves in the origin private file system
+  try {
+    const root = await navigator.storage.getDirectory();
+    for await (const name of root.keys()) await root.removeEntry(name, { recursive: true });
+  } catch {}
   parent.postMessage('squidpi-cleared', '*');
 })();
 </script>

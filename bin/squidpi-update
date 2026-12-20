@@ -6,7 +6,8 @@ grown-ups menu). Safe to run by hand any time:  sudo squidpi-update
 
   1. git pull the squidpi repo itself
   2. if system files changed, re-run install.sh to apply them
-  3. download / update each game listed in games.json
+  3. download / update each game listed in games.json, and package any DOS
+     games a grown-up copied to /var/lib/squidpi/dos/ (they're not in git)
   4. copy the launcher into /opt/squidpi/www
   5. write the Chromium allowlist so only these games can load
   6. bump version.json, which makes the launcher reload itself (when idle)
@@ -21,12 +22,14 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from urllib.parse import urlparse
 
 ROOT = os.environ.get("SQUIDPI_ROOT", "/opt/squidpi")
 REPO = os.path.join(ROOT, "repo")
 WWW = os.path.join(ROOT, "www")
 STATE = os.environ.get("SQUIDPI_STATE", "/var/lib/squidpi")
+DOS_DIR = os.path.join(STATE, "dos")    # DOS game files, copied here by hand
 POLICY_DIRS = ["/etc/chromium/policies/managed", "/etc/chromium-browser/policies/managed"]
 SYSTEM_PATHS = ("install.sh", "system/", "server/", "bin/")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,40}$")
@@ -72,8 +75,11 @@ def load_games():
         if not ID_RE.match(gid):
             log(f"skipping game with bad id {gid!r} (use lowercase letters, digits, - and _)")
             continue
-        if not (g.get("repo") or g.get("url")):
-            log(f"skipping {gid}: needs either 'repo' or 'url'")
+        if sum(bool(g.get(k)) for k in ("repo", "url", "dos")) != 1:
+            log(f"skipping {gid}: needs one of 'repo', 'url' or 'dos'")
+            continue
+        if g.get("dos") and not ID_RE.match(str(g["dos"])):
+            log(f"skipping {gid}: 'dos' should be a folder name like {gid!r}")
             continue
         ok.append(g)
     return ok
@@ -99,6 +105,61 @@ def sync_game(g, games_dir):
     if os.path.isdir(os.path.join(dest, ".git")):
         return git("rev-parse", "HEAD", cwd=dest, check=False)
     return None
+
+
+def build_dos(g, games_dir):
+    """Package a DOS game for js-dos. Returns a fingerprint, or None if its
+    files haven't been copied to the Pi yet (then its tile stays hidden).
+
+    The folder /var/lib/squidpi/dos/<dos>/ holds a dosbox.conf plus whatever it
+    mounts (a c/ folder, a CD image...), laid out exactly as it was tested with
+    DOSBox on a PC. It becomes www/games/<id>/game.jsdos: a zip with the conf
+    at .jsdos/dosbox.conf, which is the bundle format js-dos loads.
+    """
+    src = os.path.join(DOS_DIR, g["dos"])
+    if not os.path.isfile(os.path.join(src, "dosbox.conf")):
+        log(f"{g['id']}: no {src}/dosbox.conf yet, so its tile stays hidden")
+        return None
+    files, folders = [], []
+    for top, dirs, names in os.walk(src):
+        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+        folders += [os.path.relpath(os.path.join(top, d), src).replace(os.sep, "/") for d in dirs]
+        for name in sorted(names):
+            if name.startswith(".") or name.lower() in ("thumbs.db", "desktop.ini"):
+                continue
+            path = os.path.join(top, name)
+            rel = os.path.relpath(path, src).replace(os.sep, "/")
+            st = os.stat(path)
+            files.append((rel, path, st.st_size, st.st_mtime_ns))
+    fingerprint = hashlib.sha1(json.dumps([folders, [(r, n, m) for r, _, n, m in files]]).encode()).hexdigest()[:12]
+
+    dest = os.path.join(games_dir, g["id"])
+    bundle, stamp = os.path.join(dest, "game.jsdos"), os.path.join(dest, ".source")
+    try:
+        if open(stamp).read() == fingerprint and os.path.isfile(bundle):
+            return fingerprint
+    except OSError:
+        pass
+
+    shutil.rmtree(dest, ignore_errors=True)        # e.g. a repo game that became a DOS one
+    os.makedirs(dest)
+    tmp = bundle + ".tmp"
+    log(f"{g['id']}: packaging {len(files)} DOS files")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED, strict_timestamps=False) as z:
+        for d in [".jsdos"] + folders:        # js-dos only makes folders the zip lists
+            z.writestr(d + "/", b"")
+        for rel, path, _, _ in files:
+            if rel == "dosbox.conf":
+                # A conf saved on Windows has CRLF line ends; DOSBox wants plain ones.
+                conf = open(path, "rb").read().replace(b"\r\n", b"\n")
+                z.writestr(".jsdos/dosbox.conf", conf)
+            else:
+                z.write(path, rel)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, bundle)
+    with open(stamp, "w") as f:
+        f.write(fingerprint)
+    return fingerprint
 
 
 def copy_launcher():
@@ -182,7 +243,16 @@ def main():
     games = load_games()
     games_dir = os.path.join(WWW, "games")
     os.makedirs(games_dir, exist_ok=True)
-    commits = {g["id"]: sync_game(g, games_dir) for g in games}
+    commits = {}
+    for g in games:
+        if g.get("dos"):
+            built = build_dos(g, games_dir)
+            if built is None:
+                continue
+            commits[g["id"]] = built
+        else:
+            commits[g["id"]] = sync_game(g, games_dir)
+    shown = [g for g in games if g["id"] in commits or not g.get("dos")]
 
     # remove games that were taken out of games.json
     for name in os.listdir(games_dir):
@@ -191,7 +261,11 @@ def main():
             log("removed", name)
 
     copy_launcher()
-    shutil.copy2(os.path.join(REPO, "games.json"), os.path.join(WWW, "games.json"))
+    # The launcher's copy of games.json leaves out DOS games that aren't on the Pi yet.
+    with open(os.path.join(REPO, "games.json")) as f:
+        listing = json.load(f)
+    listing["games"] = [g for g in listing.get("games", []) if g.get("id") in {s["id"] for s in shown}]
+    write_json_atomic(os.path.join(WWW, "games.json"), listing)
     write_policy(games)
 
     me = git("rev-parse", "HEAD", cwd=REPO, check=False)
