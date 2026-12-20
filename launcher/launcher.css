@@ -100,8 +100,8 @@ header {
 #mascot .body, .card .body { transform-origin: 50% 60%; animation: bob 3.2s ease-in-out infinite; }
 #mascot .arms path, .card .arms path { animation: wiggle 1.6s ease-in-out infinite alternate; transform-origin: 50% 0; transform-box: fill-box; }
 #mascot .arms path:nth-child(2n), .card .arms path:nth-child(2n) { animation-delay: -.8s; }
-#mascot .mane circle, .card .mane circle { animation: fluff 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-#mascot .mane circle:nth-child(2n), .card .mane circle:nth-child(2n) { animation-delay: -1.2s; }
+#mascot .mane path, .card .mane path { animation: fluff 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+#mascot .mane path:nth-child(2n), .card .mane path:nth-child(2n) { animation-delay: -1.2s; }
 #mascot .eye { transform-origin: center; transform-box: fill-box; }
 #mascot.blink .eye { animation: blink .18s ease-in-out; }
 #mascot.giggle .body { animation: giggle .6s ease-in-out; }
