@@ -59,46 +59,60 @@ const THEMES = {
 const DEFAULT_LOOK = { theme: 'squid', color: 'pink', bg: 'ocean' };
 
 const SQUID_SVG = `<svg viewBox="0 0 100 130"><g class="body">
-  <path d="M30 32 L8 50 L28 52 Z M70 32 L92 50 L72 52 Z" fill="var(--buddy-dark)" />
-  <path d="M50 4 C68 18 76 40 76 66 L24 66 C24 40 32 18 50 4 Z" fill="var(--buddy)" />
-  <circle cx="44" cy="26" r="3" fill="var(--buddy-dark)" opacity=".5" />
-  <circle cx="57" cy="38" r="4" fill="var(--buddy-dark)" opacity=".5" />
-  <circle cx="47" cy="48" r="2.5" fill="var(--buddy-dark)" opacity=".5" />
-  <g class="arms" fill="none" stroke="var(--buddy)" stroke-width="7" stroke-linecap="round">
-    <path d="M30 78 C24 96 34 104 24 122" /><path d="M41 82 C38 100 46 108 40 124" />
-    <path d="M59 82 C62 100 54 108 60 124" /><path d="M70 78 C76 96 66 104 76 122" />
+  <g class="arms">
+    <path d="M34.1 77.1 L31.9 78.6 L29.9 80.1 L27.9 81.5 L25.9 82.9 L24.0 84.2 L22.2 85.5 L20.4 86.8 L18.7 88.0 L17.1 89.3 L15.5 90.6 L14.0 92.0 L12.7 93.3 L11.4 94.8 L10.2 96.2 L9.1 97.8 L8.1 99.4 L7.2 101.1 L6.5 102.9 L5.9 104.8 L5.2 106.8 L4.5 108.8 L3.6 111.0 L2.5 113.4 L1.6 116.5 L2.5 119.7 L4.9 121.9 L7.9 122.5 L10.5 122.1 L12.7 121.3 L14.4 120.1 L15.6 118.7 L14.6 117.7 L13.4 118.7 L12.0 118.9 L10.8 118.4 L10.1 117.3 L10.2 116.1 L10.6 115.5 L10.4 115.5 L9.7 113.8 L8.9 111.6 L8.6 109.6 L8.7 107.7 L9.2 105.9 L9.8 104.3 L10.6 102.8 L11.4 101.5 L12.4 100.2 L13.5 99.0 L14.6 97.8 L15.8 96.7 L17.2 95.6 L18.6 94.5 L20.1 93.5 L21.8 92.4 L23.5 91.4 L25.3 90.3 L27.2 89.2 L29.2 88.0 L31.2 86.8 L33.4 85.6 L35.6 84.3 L37.9 82.9 Z" fill="var(--buddy-dark)" /><path d="M62.1 82.9 L64.4 84.3 L66.6 85.6 L68.8 86.8 L70.8 88.0 L72.8 89.2 L74.7 90.3 L76.5 91.4 L78.2 92.4 L79.9 93.5 L81.4 94.5 L82.8 95.6 L84.2 96.7 L85.4 97.8 L86.5 99.0 L87.6 100.2 L88.6 101.5 L89.4 102.8 L90.2 104.3 L90.8 105.9 L91.3 107.7 L91.4 109.6 L91.1 111.6 L90.3 113.8 L89.6 115.5 L89.4 115.5 L89.8 116.1 L89.9 117.3 L89.2 118.4 L88.0 118.9 L86.6 118.7 L85.4 117.7 L84.4 118.7 L85.6 120.1 L87.3 121.3 L89.5 122.1 L92.1 122.5 L95.1 121.9 L97.5 119.7 L98.4 116.5 L97.5 113.4 L96.4 111.0 L95.5 108.8 L94.8 106.8 L94.1 104.8 L93.5 102.9 L92.8 101.1 L91.9 99.4 L90.9 97.8 L89.8 96.2 L88.6 94.8 L87.3 93.3 L86.0 92.0 L84.5 90.6 L82.9 89.3 L81.3 88.0 L79.6 86.8 L77.8 85.5 L76.0 84.2 L74.1 82.9 L72.1 81.5 L70.1 80.1 L68.1 78.6 L65.9 77.1 Z" fill="var(--buddy-dark)" />
   </g>
-  <ellipse cx="50" cy="70" rx="29" ry="17" fill="var(--buddy)" />
-  <ellipse cx="32" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
-  <ellipse cx="68" cy="78" rx="5" ry="3" fill="#ff4f86" opacity=".55" />
-  <g class="eye"><circle cx="39" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="39" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="41" cy="66" r="1.6" fill="#fff" /></g>
-  <g class="eye"><circle cx="61" cy="68" r="9" fill="#fff" /><circle class="pupil" cx="61" cy="68" r="4.5" fill="#1c1030" /><circle class="glint" cx="63" cy="66" r="1.6" fill="#fff" /></g>
+  <path d="M42 16 C26 14 12 26 9 42 C17 39 26 40 32 44 Z M58 16 C74 14 88 26 91 42 C83 39 74 40 68 44 Z" fill="var(--buddy-dark)" />
+  <g class="arms" fill="var(--buddy)">
+    <path d="M26.7 78.4 L26.2 80.8 L25.8 83.2 L25.6 85.5 L25.4 87.7 L25.4 89.8 L25.5 91.8 L25.7 93.7 L25.9 95.5 L26.2 97.3 L26.4 98.9 L26.7 100.5 L27.0 102.0 L27.3 103.5 L27.5 105.0 L27.7 106.4 L27.8 107.8 L27.8 109.3 L27.7 110.8 L27.6 112.3 L27.3 113.9 L26.8 115.5 L26.2 117.3 L25.5 119.1 L24.4 121.3 L24.1 123.6 L24.5 125.8 L25.7 127.7 L27.3 129.0 L29.3 129.7 L31.4 129.7 L33.1 129.1 L32.7 127.5 L31.1 127.8 L29.8 127.6 L28.6 127.0 L27.8 126.0 L27.3 124.9 L27.3 123.7 L27.6 122.7 L28.8 121.0 L30.0 119.0 L30.9 117.1 L31.7 115.3 L32.4 113.5 L32.9 111.7 L33.3 109.9 L33.6 108.2 L33.8 106.4 L33.9 104.8 L34.0 103.1 L34.0 101.5 L34.0 99.9 L34.0 98.3 L34.0 96.7 L34.1 95.1 L34.2 93.6 L34.4 92.0 L34.6 90.4 L34.9 88.8 L35.3 87.1 L35.8 85.4 L36.4 83.6 L37.3 81.6 Z" /><path d="M38.6 82.9 L38.4 85.3 L38.2 87.6 L38.1 89.9 L38.1 92.0 L38.2 94.0 L38.4 96.0 L38.7 97.8 L38.9 99.6 L39.3 101.3 L39.6 102.9 L39.9 104.4 L40.3 105.9 L40.6 107.4 L40.9 108.8 L41.2 110.2 L41.4 111.5 L41.6 112.9 L41.7 114.2 L41.7 115.6 L41.7 117.0 L41.5 118.5 L41.3 120.0 L40.9 121.6 L40.5 123.1 L39.9 124.0 L38.9 124.7 L37.7 125.1 L36.5 125.0 L35.2 124.5 L34.2 123.5 L33.5 122.2 L32.1 122.8 L32.6 124.5 L33.9 126.2 L35.7 127.3 L37.7 127.8 L39.9 127.5 L41.9 126.5 L43.5 124.9 L44.5 122.9 L45.2 121.2 L45.8 119.5 L46.3 117.8 L46.6 116.2 L46.9 114.5 L47.1 112.9 L47.2 111.3 L47.3 109.7 L47.3 108.2 L47.3 106.6 L47.2 105.1 L47.2 103.5 L47.1 102.0 L47.1 100.5 L47.1 98.9 L47.2 97.4 L47.3 95.8 L47.4 94.1 L47.6 92.5 L47.9 90.8 L48.3 89.0 L48.8 87.1 L49.4 85.1 Z" /><path d="M50.6 85.1 L51.2 87.1 L51.7 89.0 L52.1 90.8 L52.4 92.5 L52.6 94.1 L52.7 95.8 L52.8 97.4 L52.9 98.9 L52.9 100.5 L52.9 102.0 L52.8 103.5 L52.8 105.1 L52.7 106.6 L52.7 108.2 L52.7 109.7 L52.8 111.3 L52.9 112.9 L53.1 114.5 L53.4 116.2 L53.7 117.8 L54.2 119.5 L54.8 121.2 L55.5 122.9 L56.5 124.9 L58.1 126.5 L60.1 127.5 L62.3 127.8 L64.3 127.3 L66.1 126.2 L67.4 124.5 L67.9 122.8 L66.5 122.2 L65.8 123.5 L64.8 124.5 L63.5 125.0 L62.3 125.1 L61.1 124.7 L60.1 124.0 L59.5 123.1 L59.1 121.6 L58.7 120.0 L58.5 118.5 L58.3 117.0 L58.3 115.6 L58.3 114.2 L58.4 112.9 L58.6 111.5 L58.8 110.2 L59.1 108.8 L59.4 107.4 L59.7 105.9 L60.1 104.4 L60.4 102.9 L60.7 101.3 L61.1 99.6 L61.3 97.8 L61.6 96.0 L61.8 94.0 L61.9 92.0 L61.9 89.9 L61.8 87.6 L61.6 85.3 L61.4 82.9 Z" /><path d="M62.7 81.6 L63.6 83.6 L64.2 85.4 L64.7 87.1 L65.1 88.8 L65.4 90.4 L65.6 92.0 L65.8 93.6 L65.9 95.1 L66.0 96.7 L66.0 98.3 L66.0 99.9 L66.0 101.5 L66.0 103.1 L66.1 104.8 L66.2 106.4 L66.4 108.2 L66.7 109.9 L67.1 111.7 L67.6 113.5 L68.3 115.3 L69.1 117.1 L70.0 119.0 L71.2 121.0 L72.4 122.7 L72.7 123.7 L72.7 124.9 L72.2 126.0 L71.4 127.0 L70.2 127.6 L68.9 127.8 L67.3 127.5 L66.9 129.1 L68.6 129.7 L70.7 129.7 L72.7 129.0 L74.3 127.7 L75.5 125.8 L75.9 123.6 L75.6 121.3 L74.5 119.1 L73.8 117.3 L73.2 115.5 L72.7 113.9 L72.4 112.3 L72.3 110.8 L72.2 109.3 L72.2 107.8 L72.3 106.4 L72.5 105.0 L72.7 103.5 L73.0 102.0 L73.3 100.5 L73.6 98.9 L73.8 97.3 L74.1 95.5 L74.3 93.7 L74.5 91.8 L74.6 89.8 L74.6 87.7 L74.4 85.5 L74.2 83.2 L73.8 80.8 L73.3 78.4 Z" />
+  </g>
+  <path d="M50 4 C63 12 73 32 75 52 C79 57 81 63 81 70 C81 82 67 89 50 89 C33 89 19 82 19 70 C19 63 21 57 25 52 C27 32 37 12 50 4 Z" fill="var(--buddy)" />
+  <path d="M50 4 C63 12 73 32 75 52 C77 55 78 58 79 61 C72 50 68 26 50 4 Z" fill="var(--buddy-dark)" opacity=".2" />
+  <path d="M44 14 C38 22 35 32 34 42" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".35" />
+  <path d="M19 70 C19 82 33 89 50 89 C67 89 81 82 81 70 C77 80 64 85 50 85 C36 85 23 80 19 70 Z" fill="var(--buddy-dark)" opacity=".3" />
+  <circle cx="55" cy="24" r="3" fill="var(--buddy-dark)" opacity=".45" />
+  <circle cx="61" cy="38" r="4" fill="var(--buddy-dark)" opacity=".45" />
+  <circle cx="48" cy="44" r="2.5" fill="var(--buddy-dark)" opacity=".45" />
+  <ellipse cx="29" cy="78" rx="5.5" ry="3.2" fill="#ff4f86" opacity=".5" />
+  <ellipse cx="71" cy="78" rx="5.5" ry="3.2" fill="#ff4f86" opacity=".5" />
+  <g class="eye"><ellipse cx="39" cy="67" rx="9.5" ry="10.5" fill="#fff" /><circle class="pupil" cx="39.5" cy="68" r="5.5" fill="#1c1030" /><circle class="glint" cx="41.5" cy="65.5" r="2" fill="#fff" /></g>
+  <g class="eye"><ellipse cx="61" cy="67" rx="9.5" ry="10.5" fill="#fff" /><circle class="pupil" cx="60.5" cy="68" r="5.5" fill="#1c1030" /><circle class="glint" cx="62.5" cy="65.5" r="2" fill="#fff" /></g>
   <path d="M45 80 Q50 85 55 80" fill="none" stroke="#1c1030" stroke-width="2.5" stroke-linecap="round" />
 </g></svg>`;
 
 const UNICORN_SVG = `<svg viewBox="0 -10 100 130"><g class="body">
   <g class="mane">
-    <circle cx="73" cy="46" r="11" fill="#ff9ccb" /><circle cx="80" cy="60" r="11" fill="#ffd36e" />
-    <circle cx="83" cy="75" r="10" fill="#8fe0b0" /><circle cx="81" cy="89" r="9" fill="#8cc8ff" />
-    <circle cx="76" cy="101" r="8" fill="#c3a4ff" />
+    <path d="M40 26 C22 26 10 44 12 64 C12 80 6 92 0 100 C14 98 22 86 24 72 Z" fill="#c3a4ff" />
+    <path d="M28 76 C20 88 20 102 14 114 C26 110 32 98 32 86 Z" fill="#8cc8ff" />
   </g>
-  <g fill="var(--buddy)" stroke="var(--buddy-dark)" stroke-width="3" stroke-linejoin="round">
-    <path d="M31 46 L23 16 L47 36 Z" /><path d="M69 46 L77 16 L53 36 Z" />
+  <g stroke="var(--buddy-dark)" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M68 30 C70 20 76 12 84 9 C85 18 82 28 78 36 Z" fill="var(--buddy)" />
+    <path d="M34 124 C32 106 25 92 23 74 C20 46 34 26 54 26 C72 26 84 38 85 54 C87 63 92 69 92 80 C92 92 82 98 68 98 C60 98 54 96 50 94 C49 105 52 114 58 124 Z" fill="var(--buddy)" />
   </g>
-  <path d="M31 40 L27 24 L40 35 Z M69 40 L73 24 L60 35 Z" fill="#ffb3cf" />
-  <g fill="var(--buddy-dark)"><ellipse cx="50" cy="62" rx="32" ry="30" /><ellipse cx="50" cy="90" rx="26" ry="20" /></g>
-  <g fill="var(--buddy)"><ellipse cx="50" cy="62" rx="29" ry="27" /><ellipse cx="50" cy="90" rx="23" ry="17" /></g>
-  <ellipse cx="50" cy="92" rx="19" ry="12" fill="#ffb3cf" opacity=".35" />
-  <path d="M50 1 L58 35 L42 35 Z" fill="#ffd166" stroke="#e8a93a" stroke-width="2.5" stroke-linejoin="round" />
-  <path d="M44.5 29 L55.5 24 M46.5 19 L53.5 15.5 M48.3 10 L51.7 8.4" stroke="#e8a93a" stroke-width="2.5" stroke-linecap="round" />
-  <circle cx="40" cy="39" r="8" fill="#ff9ccb" /><circle cx="50" cy="36" r="8" fill="#c3a4ff" /><circle cx="60" cy="39" r="8" fill="#8cc8ff" />
-  <g stroke="#3b1f4a" stroke-width="2.2" stroke-linecap="round"><path d="M31 60 L26 57 M32 55.5 L28.5 51.5 M69 60 L74 57 M68 55.5 L71.5 51.5" /></g>
-  <g class="eye"><circle cx="39" cy="64" r="9" fill="#fff" /><circle class="pupil" cx="39" cy="64" r="5.5" fill="#1c1030" /><circle class="glint" cx="41" cy="62" r="1.8" fill="#fff" /></g>
-  <g class="eye"><circle cx="61" cy="64" r="9" fill="#fff" /><circle class="pupil" cx="61" cy="64" r="5.5" fill="#1c1030" /><circle class="glint" cx="63" cy="62" r="1.8" fill="#fff" /></g>
-  <ellipse cx="29" cy="77" rx="5" ry="3" fill="#ff7fae" opacity=".5" />
-  <ellipse cx="71" cy="77" rx="5" ry="3" fill="#ff7fae" opacity=".5" />
-  <ellipse cx="43" cy="91" rx="2.2" ry="1.6" fill="var(--buddy-dark)" /><ellipse cx="57" cy="91" rx="2.2" ry="1.6" fill="var(--buddy-dark)" />
-  <path d="M44 99 Q50 104 56 99" fill="none" stroke="#3b1f4a" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M73 32 C75 24 79 18 82 15 C82 21 80 27 77 33 Z" fill="#ffb3cf" />
+  <path d="M51 83 C52 74 65 71 77 72 C87 73 92 78 92 83 C91 93 81 97.5 68 97.5 C58 97.5 50 92 51 83 Z" fill="#fff" opacity=".45" /><path d="M51 83 C52 74 65 71 77 72 C87 73 92 78 92 83 C91 93 81 97.5 68 97.5 C58 97.5 50 92 51 83 Z" fill="#ffb3cf" opacity=".4" />
+  <g class="mane">
+    <path d="M50 28 C34 22 22 34 22 50 C22 62 18 70 11 76 C24 76 32 66 33 56 C34 46 40 38 50 34 Z" fill="#ff9ccb" />
+    <path d="M34 46 C27 56 26 68 28 80 C29 92 25 100 18 106 C31 104 37 94 36 82 C36 70 37 60 40 52 Z" fill="#ffd36e" />
+    <path d="M34 76 C29 88 31 100 33 110 C34 116 32 120 27 124 C38 122 41 114 41 106 C41 96 38 86 39 78 Z" fill="#8fe0b0" />
+  </g>
+  <g stroke="var(--buddy-dark)" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M44 32 C36 24 33 14 34 5 C43 9 50 17 53 27 Z" fill="var(--buddy)" />
+  </g>
+  <path d="M44 27 C40 21 38 15 38.5 10 C43 13 47 18 49 24 Z" fill="#ffb3cf" />
+  <path d="M66 -5 L68.5 27 C65 29 59 29 56 26.5 Z" fill="#ffd166" stroke="#e8a93a" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M57.5 22 L68 20 M59.5 13.5 L67.3 12 M62.3 5 L66.6 4.2" stroke="#e8a93a" stroke-width="2.2" stroke-linecap="round" />
+  <g class="mane">
+    <path d="M54 26 C64 22 76 26 78 38 C72 33 65 34 60 40 C60 34 58 30 54 26 Z" fill="#c3a4ff" />
+    <path d="M56 26 C46 28 40 36 41 46 C45 39 51 37 58 39 C58 34 57 30 56 26 Z" fill="#8cc8ff" />
+  </g>
+  <g class="eye"><ellipse cx="45" cy="56" rx="8.5" ry="10" fill="#fff" stroke="var(--buddy-dark)" stroke-width="1.2" stroke-opacity=".6" /><circle class="pupil" cx="46" cy="57" r="6" fill="#1c1030" /><circle class="glint" cx="48" cy="54.5" r="2.1" fill="#fff" /></g>
+  <g class="eye"><ellipse cx="70" cy="54" rx="7" ry="9" fill="#fff" stroke="var(--buddy-dark)" stroke-width="1.2" stroke-opacity=".6" /><circle class="pupil" cx="71" cy="55" r="5" fill="#1c1030" /><circle class="glint" cx="72.8" cy="52.8" r="1.8" fill="#fff" /></g>
+  <path d="M38 50 Q35 49 33.5 46 M40 47 Q38.5 44.5 38.5 41.5 M76.5 48 Q79 46.5 80 43.5" fill="none" stroke="#3b1f4a" stroke-width="2" stroke-linecap="round" />
+  <ellipse cx="35" cy="72" rx="5" ry="3" fill="#ff7fae" opacity=".5" />
+  <ellipse cx="85" cy="66" rx="3.5" ry="2.6" fill="#ff7fae" opacity=".5" />
+  <ellipse cx="65" cy="84" rx="2.3" ry="1.8" fill="var(--buddy-dark)" /><ellipse cx="83" cy="82" rx="1.9" ry="1.6" fill="var(--buddy-dark)" />
+  <path d="M66 91.5 Q72.5 95.5 79 90.5" fill="none" stroke="#3b1f4a" stroke-width="2.4" stroke-linecap="round" />
 </g></svg>`;
 
 const buddySVG = theme => theme === 'unicorn' ? UNICORN_SVG : SQUID_SVG;
