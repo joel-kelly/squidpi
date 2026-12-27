@@ -22,6 +22,15 @@
       "allow": ["gnomageddon-leaderboard.joel-alexander-kelly.workers.dev"]
     },
     {
+      "id": "hair_shop",
+      "title": "Hair Shop",
+      "repo": "https://github.com/joel-kelly/bunnies_hairshop.git",
+      "ref": "main",
+      "icon": "icons/hair_shop.svg",
+      "color": "#2f8f8a",
+      "home": "top-left"
+    },
+    {
       "id": "carmen",
       "title": "Carmen Sandiego",
       "dos": "carmen",

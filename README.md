@@ -105,7 +105,7 @@ Add an entry to `games.json`, commit and push. That's it.
 | `repo` + `ref` | a GitHub repo with an `index.html` at the top level, and the branch to use. Any plain HTML/JS game works; a game that needs a build step should commit its built files to a branch and use that as `ref`. |
 | `path` | optional: page to open if it isn't `index.html` at the top, e.g. `"dist/index.html"` |
 | `dos` | instead of `repo`: a DOS game, run by an emulator in the launcher. The value is its folder name on the Pi. See "Adding a DOS game" below. |
-| `url` | instead of `repo`: load a game straight from the web. Its site gets added to the allowlist automatically. Some sites refuse to be shown inside another page, in which case this won't work. |
+| `url` | instead of `repo`: load a game straight from the web. Its site gets added to the allowlist automatically. If the address has a port (a home server, say), only that port is allowed. Some sites refuse to be shown inside another page, in which case this won't work. |
 | `icon` | an emoji, or an image in `launcher/icons/` (e.g. `"icons/squid_math.svg"`) |
 | `color` | tile color |
 | `home` | which corner the squid home button sits in, so it doesn't cover the game's own buttons |
