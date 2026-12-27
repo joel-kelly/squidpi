@@ -31,6 +31,14 @@
       "home": "top-left"
     },
     {
+      "id": "sister_time_machine",
+      "title": "Time Machine",
+      "url": "http://192.168.50.250:3072/",
+      "icon": "icons/sister_time_machine.svg",
+      "color": "#6c7ae0",
+      "home": "bottom-left"
+    },
+    {
       "id": "carmen",
       "title": "Carmen Sandiego",
       "dos": "carmen",
