@@ -178,7 +178,9 @@ def write_policy(games):
     allow = {"localhost", "127.0.0.1"}
     for g in games:
         if g.get("url"):
-            allow.add(urlparse(g["url"]).hostname)
+            # keep the port if there is one, so a game on the home server
+            # doesn't open up everything else that server runs
+            allow.add(urlparse(g["url"]).netloc)
         allow.update(g.get("allow", []))
     policy = {
         "URLBlocklist": ["*", "chrome://*", "file://*", "view-source:*", "javascript://*"],

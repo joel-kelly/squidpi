@@ -62,7 +62,8 @@ The owner (Joel) develops on **Windows** (PowerShell) and is new to CI/CD. Expla
 4. Carmen Sandiego (DOS, Deluxe CD): Joel has the ISO. Next he sets it up in DOSBox Staging on Windows (README "Adding a DOS game"), then copies the folder to the Pi once it's reflashed. Check on the Pi: load time and memory for the ISO, touch/mouse in the game, sound, and that saves survive the home button.
 5. Known issue to check: Pocket Goblin's first-run "A wild goblin appeared!" dialog is cut off on the right at 800 px wide in its desktop (fine-pointer) layout. Either fix it in the joel-kelly/pocket_goblin repo, or check whether the Pi reports `pointer: coarse` and gets the touch layout.
 6. Pocket Gnome assumes a real keyboard (the Pebble covers it). Check that the 4-year-old can still get around it.
-7. Later:
+7. Check on the Pi: Hair Shop's frame rate (heavy 3D; it picks its own quality step, `LEVELS` in `js/game.js` of joel-kelly/bunnies_hairshop, so if it's still slow, tune those), and that Time Machine loads. Time Machine is a `url` tile on the home server (192.168.50.250:3072), so it needs the server up, is shared between players, and has no login yet (Joel plans to add whitelisting in its own repo).
+8. Later:
    - Port Joel's pygame project to a browser game and add it to `games.json`.
    - Find more kid-safe HTML games.
    - Maybe an idle screen dim.
